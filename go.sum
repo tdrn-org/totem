@@ -289,12 +289,18 @@ github.com/swaggo/swag v1.16.6/go.mod h1:ngP2etMK5a0P3QBizic5MEwpRmluJZPHjXcMoj4
 github.com/tarm/serial v0.0.0-20180830185346-98f6abe2eb07/go.mod h1:kDXzergiv9cbyO7IOYJZWg1U88JhDg3PB6klq9Hg2pA=
 github.com/tdrn-org/go-conf v0.0.10 h1:wWM8MvpTYcJQJGX90N0c+tTYOawFbmbRDJwtd8zgN6c=
 github.com/tdrn-org/go-conf v0.0.10/go.mod h1:1uuv293cjQs3aCufg/JV2kwParmExbuvKY9NIDAEPL8=
+github.com/tdrn-org/go-conf v0.0.11 h1:tiekUWWB1+jiFNbQJakXkOhe32RTBat57U6cKwGiZNw=
+github.com/tdrn-org/go-conf v0.0.11/go.mod h1:ClA5Gz+hfOQ7jgDYG7XVK0i2FKNdIvMWkQ2VLf99OYQ=
 github.com/tdrn-org/go-config-toml v0.1.1 h1:LHiHB9rEEgxn4D2Tscs9+e7tHF7oAn0M3Y+SjJlqKXA=
 github.com/tdrn-org/go-config-toml v0.1.1/go.mod h1:H6dx3LJvaLWuuej7XunaVEXLBrK8Yca3xmiQvp2KgLs=
+github.com/tdrn-org/go-config-toml v0.1.2 h1:wYlQQbpV00ogFqHx7OAud7GfRcWUru3Rj7Hk+5i/+qE=
+github.com/tdrn-org/go-config-toml v0.1.2/go.mod h1:PrFLDUeQytFu5X+iDLXu7H7t3YCq20yOgHBQEObmrhc=
 github.com/tdrn-org/go-database v0.1.12 h1:LL7IkZVtbFY5dp6R+s0nnMLKi9V4w57WfAOQyNjbOzo=
 github.com/tdrn-org/go-database v0.1.12/go.mod h1:uvmD3DFrR9vBsdXpkj9pVMSxO5FVTC5cWrV2+jo1oyY=
 github.com/tdrn-org/go-diff v0.1.6 h1:BkUtmLu8wDhN3i2vTM0xf79XH8e5Fr1vhyrPpdiwaYg=
 github.com/tdrn-org/go-diff v0.1.6/go.mod h1:zJpE11Rlvvjw8Jw/QljhwAIgsyCclTO6ALF5myR+zpI=
+github.com/tdrn-org/go-diff v0.1.7 h1:NlVkEyhP2E0bJHBB1aEmoTStS/+/Ngb2TjAOufhyTg0=
+github.com/tdrn-org/go-diff v0.1.7/go.mod h1:WFhxA5nj9KU0zLUSmstiIXqLzyOLWyEGCT6EK1cPsPY=
 github.com/tdrn-org/go-httpserver v0.1.7 h1:h0FsOPQN3VnJ9PbAXAsR92Xx5CCEqjeLFnTAWyUpEjM=
 github.com/tdrn-org/go-httpserver v0.1.7/go.mod h1:g0ePyPycL3RfUIyD5us9oR+McSHVG1qh8GDAbwcXJRU=
 github.com/tdrn-org/go-hue v1.2.4 h1:fmpH5FUQdKYEx6aBNAb7aSY8L8253/SNPSNNnif6mGg=
@@ -307,6 +313,8 @@ github.com/tdrn-org/go-jobticker v0.0.7 h1:tyN7HonqbBYxpXX+jXaBQ/lMajlN5ewVdb4zR
 github.com/tdrn-org/go-jobticker v0.0.7/go.mod h1:wX/6tm65x3Wk9sxBN1jDus3SHxP+MDUg1BKW+37c/kU=
 github.com/tdrn-org/go-jobticker v0.0.8 h1:cr6KkxQDiEODvzQxxZa+cGg0OJrYvC9PQ49k4XJWBj8=
 github.com/tdrn-org/go-jobticker v0.0.8/go.mod h1:iA8IaWoNeemkz8i9W6Z5KnzQh9/bx890dmjmA2TB1U8=
+github.com/tdrn-org/go-jobticker v0.0.9 h1:Q+ya31NDnBmSAPkYoqluze2ivE0bT98iqv73noFFRGU=
+github.com/tdrn-org/go-jobticker v0.0.9/go.mod h1:QuX7eDaKmPEoeQwlzmECEZgNImmLEcDaYGaQtV+08xs=
 github.com/tdrn-org/go-log v0.6.4 h1:AvpO/nizfq5O+wq6rJNocXG4HsIvsUAhgIG/MOg5LGI=
 github.com/tdrn-org/go-log v0.6.4/go.mod h1:BlnqMMnt1DwQjJZuxMy0qSffPttdv6ubcod6mgGBvzA=
 github.com/tdrn-org/go-notify v0.1.0 h1:CeO2My5CZh3guA2ubwoJzDrEjySODzdvOu8oE1HezpQ=
@@ -315,6 +323,8 @@ github.com/tdrn-org/go-notify v0.1.1 h1:EsehrickDCZ+qjj9XxgsQkQqovs1Fo8HPbqbqmii
 github.com/tdrn-org/go-notify v0.1.1/go.mod h1:zKrxsDrrjOaVN1sKzRymbJf/NPWgXi7m5VsyDG5SCNg=
 github.com/tdrn-org/go-notify v0.1.2 h1:bQkprFFyfZh4tZ0XDjBygjXPL8VxYiY1P2oMADue1G0=
 github.com/tdrn-org/go-notify v0.1.2/go.mod h1:woDHQhdjM3hIdibJsSGRJsydUICVRcabKYBxOgM70mA=
+github.com/tdrn-org/go-notify v0.1.3 h1:bgNs46+H5sIUd/kiGwHsx6Doag8FzlyGzEQU3Omlz1o=
+github.com/tdrn-org/go-notify v0.1.3/go.mod h1:hAWNCjZiYo/jqUvtYyL84pk/K/5f7niemtUluIy/eGM=
 github.com/tdrn-org/go-open-meteo v0.0.3 h1:IyvOKG4e/gKCIXMzdFtBsJDaDXZ5F2K0TNc3i0fUoSo=
 github.com/tdrn-org/go-open-meteo v0.0.3/go.mod h1:YhXhb6IhlzPXbm2hxTuf9nIpr79fpXwdrzi3uDjmWeM=
 github.com/tdrn-org/go-open-meteo v0.0.4 h1:WaG8ciFiT1w6z1nhnIC0F1mp4+YTHam1VIg/jpdMo4E=

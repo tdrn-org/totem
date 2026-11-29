@@ -10,15 +10,15 @@ require (
 	github.com/sj14/jellyfin-go v0.5.0
 	github.com/stretchr/testify v1.12.1
 	github.com/swaggo/swag v1.16.6
-	github.com/tdrn-org/go-conf v0.0.10
-	github.com/tdrn-org/go-config-toml v0.1.1
+	github.com/tdrn-org/go-conf v0.0.11
+	github.com/tdrn-org/go-config-toml v0.1.2
 	github.com/tdrn-org/go-database v0.1.12
-	github.com/tdrn-org/go-diff v0.1.6
+	github.com/tdrn-org/go-diff v0.1.7
 	github.com/tdrn-org/go-httpserver v0.1.7
 	github.com/tdrn-org/go-hue v1.2.4
-	github.com/tdrn-org/go-jobticker v0.0.8
+	github.com/tdrn-org/go-jobticker v0.0.9
 	github.com/tdrn-org/go-log v0.6.4
-	github.com/tdrn-org/go-notify v0.1.2
+	github.com/tdrn-org/go-notify v0.1.3
 	github.com/tdrn-org/go-open-meteo v0.0.8
 	github.com/tdrn-org/go-tlsconf v0.0.15
 	github.com/tdrn-org/go-tr064 v0.4.1
