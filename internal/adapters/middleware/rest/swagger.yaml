@@ -6,6 +6,33 @@ definitions:
         description: The server version
         type: string
     type: object
+  rest.TrackPayload:
+    properties:
+      _type:
+        type: string
+      acc:
+        type: integer
+      alt:
+        type: integer
+      batt:
+        type: integer
+      inregions:
+        items:
+          type: string
+        type: array
+      lat:
+        type: number
+      lon:
+        type: number
+      t:
+        type: string
+      tid:
+        type: string
+      topic:
+        type: string
+      tst:
+        type: integer
+    type: object
 host: localhost:9123
 info:
   contact:
@@ -48,4 +75,48 @@ paths:
           schema:
             type: string
       summary: Ping the server
+  /api/v1/track:
+    post:
+      consumes:
+      - application/json
+      description: Validate and records the posted location
+      parameters:
+      - description: OwnTracks user (optional)
+        in: header
+        name: X-Limit-U
+        type: string
+      - description: OwnTracks device id (optional)
+        in: header
+        name: X-Limit-D
+        type: string
+      - description: OwnTracks JSON Payload
+        in: body
+        name: payload
+        required: true
+        schema:
+          $ref: '#/definitions/rest.TrackPayload'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Empty JSON a rray []
+          schema:
+            items:
+              type: object
+            type: array
+        "400":
+          description: Bad JSON or bad request
+          schema:
+            type: string
+        "401":
+          description: Invalid or missing authentication
+          schema:
+            type: string
+        "405":
+          description: Method Not Allowed
+        "500":
+          description: server error
+          schema:
+            type: string
+      summary: Track location
 swagger: "2.0"

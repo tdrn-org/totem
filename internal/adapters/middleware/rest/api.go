@@ -19,6 +19,7 @@ package rest
 import (
 	"context"
 	"encoding/json"
+	"io"
 	"log/slog"
 	"net/http"
 	"net/url"
@@ -58,6 +59,7 @@ func NewAPI(runtime Runtime) *API {
 const basePath string = "/api/v1"
 const PathPing string = basePath + "/ping"
 const PathInfo string = basePath + "/info"
+const PathTrack string = basePath + "/track"
 
 func (api *API) Mount(server *httpserver.Instance) {
 	server.HandleFunc("GET "+PathPing, api.PingGet)
@@ -102,6 +104,54 @@ func (api *API) InfoGet(w http.ResponseWriter, r *http.Request) {
 type ServerInfo struct {
 	// The server version
 	Version string `json:"version"`
+}
+
+// POST @BasePath/track
+//
+//	@Summary		Track location
+//	@Description	Validate and records the posted location
+//	@Accept			json
+//	@Produce		json
+//	@Success		200			{object}	ServerInfo
+//	@Failure		500			{string}	string			"server error"
+//	@Param			X-Limit-U	header		string			false	"OwnTracks user (optional)"
+//	@Param			X-Limit-D	header		string			false	"OwnTracks device id (optional)"
+//	@Param			payload		body		TrackPayload	true	"OwnTracks JSON Payload"
+//	@Success		200			{array}		object			"Empty JSON a rray []"
+//	@Failure		400			{string}	string			"Bad JSON or bad request"
+//	@Failure		401			{string}	string			"Invalid or missing authentication"
+//	@Failure		405
+//	@Router			/api/v1/track [post]
+func (api *API) TrackPost(w http.ResponseWriter, r *http.Request) {
+	body, err := io.ReadAll(r.Body)
+	if err != nil {
+		api.sendError(w, r, http.StatusInternalServerError, err)
+		return
+	}
+	defer r.Body.Close()
+	if len(body) > 0 {
+		var payload TrackPayload
+		err = json.Unmarshal(body, &payload)
+		if err != nil {
+			api.sendError(w, r, http.StatusBadRequest, err)
+			return
+		}
+	}
+	api.sendApplicationJSONResponse(w, r, http.StatusOK, []any{})
+}
+
+type TrackPayload struct {
+	Type      string   `json:"_type"`
+	Latitude  float64  `json:"lat"`
+	Longitude float64  `json:"lon"`
+	Timestamp int64    `json:"tst"`
+	Accuracy  int      `json:"acc,omitempty"`
+	Altitude  int      `json:"alt,omitempty"`
+	Battery   int      `json:"batt,omitempty"`
+	TrackerID string   `json:"tid,omitempty"`
+	Topic     string   `json:"topic,omitempty"`
+	Trigger   string   `json:"t,omitempty"`
+	InRegions []string `json:"inregions,omitempty"`
 }
 
 func (api *API) sendApplicationJSONResponse(w http.ResponseWriter, r *http.Request, status int, content any) {
