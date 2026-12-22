@@ -64,6 +64,7 @@ const PathTrack string = basePath + "/track"
 func (api *API) Mount(server *httpserver.Instance) {
 	server.HandleFunc("GET "+PathPing, api.PingGet)
 	server.HandleFunc("GET "+PathInfo, api.InfoGet)
+	server.HandleFunc("POST "+PathTrack, api.TrackPost)
 }
 
 const responseOK string = "ok"
