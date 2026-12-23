@@ -23,10 +23,9 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
-	"os"
-	"path/filepath"
 
 	"github.com/tdrn-org/go-httpserver"
+	"github.com/tdrn-org/totem/internal/adapters/middleware/rest/owntracks"
 	"github.com/tdrn-org/totem/internal/buildinfo"
 )
 
@@ -139,16 +138,30 @@ func (api *API) OwntracksPost(w http.ResponseWriter, r *http.Request) {
 	}
 	defer r.Body.Close()
 	if len(body) > 0 {
-		var payload OwnTracksPayload
-		err = json.Unmarshal(body, &payload)
+		message, err := owntracks.Decode(body)
 		if err != nil {
 			api.sendError(w, r, http.StatusBadRequest, err)
 			return
 		}
-		_ = secret
-		log := filepath.Join(os.TempDir(), user+".json")
-		os.WriteFile(log, body, 0644)
+		switch message := message.(type) {
+		case *owntracks.Location:
+			api.owntracksPostLocation(w, r, message, user, secret)
+		case *owntracks.Transition:
+			api.owntracksPostTransition(w, r, message, user, secret)
+		default:
+			api.runtime.Logger().Info("skipping OwnTracks notification", slog.String("type", string(message.MessageType())), slog.String("user", user))
+			api.sendApplicationJSONResponse(w, r, http.StatusOK, []any{})
+		}
 	}
+}
+
+func (api *API) owntracksPostLocation(w http.ResponseWriter, r *http.Request, location *owntracks.Location, user, secret string) {
+	api.runtime.Logger().Info("processing OwnTracks location message...", slog.Any("location", location), slog.String("user", user))
+	api.sendApplicationJSONResponse(w, r, http.StatusOK, []any{})
+}
+
+func (api *API) owntracksPostTransition(w http.ResponseWriter, r *http.Request, transition *owntracks.Transition, user, secret string) {
+	api.runtime.Logger().Info("processing OwnTracks transition message...", slog.Any("transition", transition), slog.String("user", user))
 	api.sendApplicationJSONResponse(w, r, http.StatusOK, []any{})
 }
 
