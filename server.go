@@ -134,6 +134,7 @@ func (s *Server) Ping(ctx context.Context) error {
 	if err != nil {
 		return fmt.Errorf("failed to access URL: %q (cause: %w)", pingURL, err)
 	}
+	defer rsp.Body.Close()
 	if rsp.StatusCode != http.StatusOK {
 		return fmt.Errorf("failed to ping URL: %q (status: %s)", pingURL, rsp.Status)
 	}
