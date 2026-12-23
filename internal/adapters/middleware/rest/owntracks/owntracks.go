@@ -20,6 +20,8 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"math"
+	"time"
 
 	"golang.org/x/crypto/nacl/secretbox"
 )
@@ -221,10 +223,23 @@ type Location struct {
 	SSID             string           `json:"SSID,omitempty"`
 	BSSID            string           `json:"BSSID,omitempty"`
 	CreatedAt        int64            `json:"created_at,omitempty"`
-	Monitoring       *MonitoringMode  `json:"m,omitempty"` // 1 or 2
+	Monitoring       *MonitoringMode  `json:"m,omitempty"`
 	MotionActivities []MotionActivity `json:"motionactivities,omitempty"`
 
 	Queclink
+}
+
+func (l *Location) String() string {
+	lat := math.NaN()
+	if l.Lat != nil {
+		lat = *l.Lat
+	}
+	lon := math.NaN()
+	if l.Lon != nil {
+		lon = *l.Lon
+	}
+	tst := time.Unix(l.Tst, 0)
+	return fmt.Sprintf("%s:%.6f,%.6f (%s)", l.Type, lat, lon, tst.Format(time.RFC3339))
 }
 
 func (l *Location) Validate() error {
