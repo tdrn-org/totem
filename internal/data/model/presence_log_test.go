@@ -43,11 +43,20 @@ func TestPresenceLog(t *testing.T) {
 		log3, err := model.LogPresence(ctx, tx, user1.ID, "default", true, netip.Addr{}, "")
 		require.NoError(t, err)
 
-		// Select logs
-		logs, err := model.SelectPresenceLogByUserID(ctx, tx, log1.UserID)
+		// Select logs (2)
+		logs, err := model.SelectPresenceLogs(ctx, tx, log1.UserID)
 		require.NoError(t, err)
 		require.Len(t, logs, 2)
 		require.Equal(t, log2, logs[1])
 		require.Equal(t, log3, logs[0])
+
+		// Delete logs
+		err = model.DeletePresenceLogs(ctx, tx, log1.UserID)
+		require.NoError(t, err)
+
+		// Select logs (0)
+		logs, err = model.SelectPresenceLogs(ctx, tx, log1.UserID)
+		require.NoError(t, err)
+		require.Empty(t, logs)
 	})
 }

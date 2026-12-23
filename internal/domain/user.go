@@ -23,6 +23,7 @@ type User struct {
 	Name            string
 	DefaultLocation *Location
 	Devices         []*UserDevice
+	Tracking        *UserTracking
 }
 
 func (u *User) Equal(other *User) bool {
@@ -32,4 +33,8 @@ func (u *User) Equal(other *User) bool {
 type UserDevice struct {
 	MAC  net.HardwareAddr
 	Name string
+}
+
+type UserTracking struct {
+	Password string
 }

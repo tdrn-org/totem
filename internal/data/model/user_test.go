@@ -41,11 +41,21 @@ func TestUser(t *testing.T) {
 		require.NoError(t, err)
 		require.Equal(t, device1MAC.String(), device1.MAC)
 
+		// Add user tracking
+		tracking, err := user1.AddTracking(ctx, tx, "password")
+		require.NoError(t, err)
+		require.Equal(t, tracking.Password, "password")
+
 		// Select all users (1)
 		users, err := model.SelectUsers(ctx, tx)
 		require.NoError(t, err)
 		require.Len(t, users, 1)
 		user2 := users[0]
+		require.Equal(t, user1, user2)
+
+		// Select user
+		user2, err = model.SelectUserByID(ctx, tx, user1.ID)
+		require.NoError(t, err)
 		require.Equal(t, user1, user2)
 
 		// Delete user

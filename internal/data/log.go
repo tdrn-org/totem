@@ -62,7 +62,7 @@ func (s *Store) ListUserPresenceLogs(ctx context.Context, user *domain.User, las
 	}
 	defer tx.RollbackUncommitedTx(txCtx)
 
-	storeLogs, err := model.SelectPresenceLogByUserID(txCtx, tx, user.ID)
+	storeLogs, err := model.SelectPresenceLogs(txCtx, tx, user.ID)
 	if err != nil {
 		return nil, err
 	}
@@ -94,7 +94,7 @@ func (s *Store) ListLocationPresenceLogs(ctx context.Context, location *domain.L
 	}
 	defer tx.RollbackUncommitedTx(txCtx)
 
-	storeLogs, err := model.SelectPresenceLogByLocationID(txCtx, tx, location.ID)
+	storeLogs, err := model.SelectPresenceLogsByLocationID(txCtx, tx, location.ID)
 	if err != nil {
 		return nil, err
 	}

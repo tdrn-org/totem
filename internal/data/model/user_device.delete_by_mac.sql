@@ -1,4 +1,5 @@
 DELETE FROM
     user_device
 WHERE
-    user_id = $1
+    mac = $1 and
+    user_id = $2

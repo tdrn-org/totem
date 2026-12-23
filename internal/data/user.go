@@ -184,6 +184,7 @@ func (s *Store) model2User(storeUser *model.User) (*domain.User, error) {
 		}
 		user.Devices = append(user.Devices, device)
 	}
+	user.Tracking = s.model2UserTracking(storeUser.Tracking)
 	return user, nil
 }
 
@@ -199,10 +200,23 @@ func (s *Store) model2UserDevice(storeDevice *model.UserDevice) (*domain.UserDev
 	return device, nil
 }
 
+func (s *Store) model2UserTracking(storeTracking *model.UserTracking) *domain.UserTracking {
+	if storeTracking == nil {
+		return nil
+	}
+	tracking := &domain.UserTracking{
+		Password: storeTracking.Password,
+	}
+	return tracking
+}
+
 func (s *Store) user2Model(user *domain.User) *model.User {
 	storeUser := model.ExistingUser(user.ID, user.Name, user.DefaultLocation.ID)
 	for _, device := range user.Devices {
 		storeUser.ExistingDevice(device.MAC, device.Name)
+	}
+	if user.Tracking != nil {
+		storeUser.ExistingTracking(user.Tracking.Password)
 	}
 	return storeUser
 }

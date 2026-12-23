@@ -12,11 +12,11 @@ CREATE TABLE user_tracking(
 --
 CREATE TABLE tracking_log(
     user_id TEXT NOT NULL,
-    recorded_at INTEGER NOT NULL,
     lat REAL NOT NULL,
-    lng REAL NOT NULL,
+    lon REAL NOT NULL,
     poi TEXT,
-    PRIMARY KEY(user_id,recorded_at),
+    timestamp INTEGER NOT NULL,
+    PRIMARY KEY(user_id,timestamp),
     FOREIGN KEY(user_id) REFERENCES user(id)
 );
 --

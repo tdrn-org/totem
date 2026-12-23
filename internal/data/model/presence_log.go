@@ -59,11 +59,11 @@ func LogPresence(ctx context.Context, tx *database.Tx, userID, locationID string
 	return log, nil
 }
 
-//go:embed presence_log.select_by_user_id.sql
-var selectPresenceLogByUserIDSQL string
+//go:embed presence_log.select.sql
+var selectPresenceLogsSQL string
 
-func SelectPresenceLogByUserID(ctx context.Context, tx *database.Tx, userID string) ([]*PresenceLog, error) {
-	rows, err := tx.QueryTx(ctx, selectPresenceLogByUserIDSQL, userID)
+func SelectPresenceLogs(ctx context.Context, tx *database.Tx, userID string) ([]*PresenceLog, error) {
+	rows, err := tx.QueryTx(ctx, selectPresenceLogsSQL, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -83,10 +83,10 @@ func SelectPresenceLogByUserID(ctx context.Context, tx *database.Tx, userID stri
 }
 
 //go:embed presence_log.select_by_location_id.sql
-var selectPresenceLogByLocationIDSQL string
+var selectPresenceLogsByLocationIDSQL string
 
-func SelectPresenceLogByLocationID(ctx context.Context, tx *database.Tx, locationID string) ([]*PresenceLog, error) {
-	rows, err := tx.QueryTx(ctx, selectPresenceLogByLocationIDSQL, locationID)
+func SelectPresenceLogsByLocationID(ctx context.Context, tx *database.Tx, locationID string) ([]*PresenceLog, error) {
+	rows, err := tx.QueryTx(ctx, selectPresenceLogsByLocationIDSQL, locationID)
 	if err != nil {
 		return nil, err
 	}
@@ -103,4 +103,11 @@ func SelectPresenceLogByLocationID(ctx context.Context, tx *database.Tx, locatio
 		logs = append(logs, log)
 	}
 	return logs, nil
+}
+
+//go:embed presence_log.delete.sql
+var deletePresenceLogsSQL string
+
+func DeletePresenceLogs(ctx context.Context, tx *database.Tx, userID string) error {
+	return tx.ExecTx(ctx, deletePresenceLogsSQL, userID)
 }
