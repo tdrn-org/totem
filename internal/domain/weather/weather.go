@@ -64,8 +64,8 @@ type DailyWeather struct {
 }
 
 type WeatherService interface {
-	QueryCurrentWeather(ctx context.Context, location domain.GeographicLocation) (*Weather, error)
-	QueryUpcomingWeather(ctx context.Context, location domain.GeographicLocation) ([]*Weather, error)
-	Query24hWeather(ctx context.Context, location domain.GeographicLocation) ([]*Weather, error)
-	Query7dWeather(ctx context.Context, location domain.GeographicLocation) ([]*DailyWeather, error)
+	QueryCurrentWeather(ctx context.Context, location domain.Coordinates) (*Weather, error)
+	QueryUpcomingWeather(ctx context.Context, location domain.Coordinates) ([]*Weather, error)
+	Query24hWeather(ctx context.Context, location domain.Coordinates) ([]*Weather, error)
+	Query7dWeather(ctx context.Context, location domain.Coordinates) ([]*DailyWeather, error)
 }

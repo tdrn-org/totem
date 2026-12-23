@@ -27,7 +27,7 @@ import (
 	"github.com/tdrn-org/totem/internal/domain/weather"
 )
 
-func (s *openmeteoService) QueryCurrentWeather(ctx context.Context, location domain.GeographicLocation) (*weather.Weather, error) {
+func (s *openmeteoService) QueryCurrentWeather(ctx context.Context, location domain.Coordinates) (*weather.Weather, error) {
 	params := newForecastParams(s.config, location).
 		Current().
 		Build()
@@ -42,7 +42,7 @@ func (s *openmeteoService) QueryCurrentWeather(ctx context.Context, location dom
 	return weather, nil
 }
 
-func (s *openmeteoService) QueryUpcomingWeather(ctx context.Context, location domain.GeographicLocation) ([]*weather.Weather, error) {
+func (s *openmeteoService) QueryUpcomingWeather(ctx context.Context, location domain.Coordinates) ([]*weather.Weather, error) {
 	params := newForecastParams(s.config, location).
 		Minutely15(2, 8).
 		Build()
@@ -57,7 +57,7 @@ func (s *openmeteoService) QueryUpcomingWeather(ctx context.Context, location do
 	return sortAndFilterWeathers(weathers, time.Second, 8*time.Hour), nil
 }
 
-func (s *openmeteoService) Query24hWeather(ctx context.Context, location domain.GeographicLocation) ([]*weather.Weather, error) {
+func (s *openmeteoService) Query24hWeather(ctx context.Context, location domain.Coordinates) ([]*weather.Weather, error) {
 	params := newForecastParams(s.config, location).
 		Hourly(2, 24).
 		Build()
@@ -72,7 +72,7 @@ func (s *openmeteoService) Query24hWeather(ctx context.Context, location domain.
 	return sortAndFilterWeathers(weathers, time.Hour, 24*time.Hour), nil
 }
 
-func (s *openmeteoService) Query7dWeather(ctx context.Context, location domain.GeographicLocation) ([]*weather.DailyWeather, error) {
+func (s *openmeteoService) Query7dWeather(ctx context.Context, location domain.Coordinates) ([]*weather.DailyWeather, error) {
 	params := newForecastParams(s.config, location).
 		Daily(8).
 		Build()
@@ -91,7 +91,7 @@ type forecastParamsBuilder struct {
 	params *openmeteoapi.GetV1ForecastParams
 }
 
-func newForecastParams(config Config, location domain.GeographicLocation) *forecastParamsBuilder {
+func newForecastParams(config Config, location domain.Coordinates) *forecastParamsBuilder {
 	temperaturUnit := openmeteoapi.GetV1ForecastParamsTemperatureUnit(config.TemperatureUnit())
 	precipitationUnit := openmeteoapi.GetV1ForecastParamsPrecipitationUnit(config.PrecipitationUnit())
 	windSpeedUnit := openmeteoapi.GetV1ForecastParamsWindSpeedUnit(config.WindSpeedUnit())

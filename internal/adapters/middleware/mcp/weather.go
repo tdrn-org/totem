@@ -201,7 +201,7 @@ func queryWeatherFromService(ctx context.Context, service weather.WeatherService
 	geoLocation := location.GeographicLocation
 	switch scope {
 	case scopeCurrent:
-		current, err := service.QueryCurrentWeather(ctx, geoLocation)
+		current, err := service.QueryCurrentWeather(ctx, geoLocation.Coordinates)
 		if err != nil {
 			return nil, err
 		}
@@ -212,7 +212,7 @@ func queryWeatherFromService(ctx context.Context, service weather.WeatherService
 			units:      newWeatherUnits(current),
 		}, nil
 	case scopeUpcoming:
-		weathers, err := service.QueryUpcomingWeather(ctx, geoLocation)
+		weathers, err := service.QueryUpcomingWeather(ctx, geoLocation.Coordinates)
 		if err != nil {
 			return nil, err
 		}
@@ -222,7 +222,7 @@ func queryWeatherFromService(ctx context.Context, service weather.WeatherService
 			units:      newWeatherUnitsFrom(weathers),
 		}, nil
 	case scope24h:
-		weathers, err := service.Query24hWeather(ctx, geoLocation)
+		weathers, err := service.Query24hWeather(ctx, geoLocation.Coordinates)
 		if err != nil {
 			return nil, err
 		}
@@ -232,7 +232,7 @@ func queryWeatherFromService(ctx context.Context, service weather.WeatherService
 			units:      newWeatherUnitsFrom(weathers),
 		}, nil
 	case scope7d:
-		days, err := service.Query7dWeather(ctx, geoLocation)
+		days, err := service.Query7dWeather(ctx, geoLocation.Coordinates)
 		if err != nil {
 			return nil, err
 		}
