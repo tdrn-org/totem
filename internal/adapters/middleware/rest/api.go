@@ -23,6 +23,8 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"os"
+	"path/filepath"
 
 	"github.com/tdrn-org/go-httpserver"
 	"github.com/tdrn-org/totem/internal/buildinfo"
@@ -59,12 +61,12 @@ func NewAPI(runtime Runtime) *API {
 const basePath string = "/api/v1"
 const PathPing string = basePath + "/ping"
 const PathInfo string = basePath + "/info"
-const PathTrack string = basePath + "/track"
+const PathOwntracks string = basePath + "/owntracks"
 
 func (api *API) Mount(server *httpserver.Instance) {
 	server.HandleFunc("GET "+PathPing, api.PingGet)
 	server.HandleFunc("GET "+PathInfo, api.InfoGet)
-	server.HandleFunc("POST "+PathTrack, api.TrackPost)
+	server.HandleFunc("POST "+PathOwntracks, api.OwntracksPost)
 }
 
 const responseOK string = "ok"
@@ -107,10 +109,10 @@ type ServerInfo struct {
 	Version string `json:"version"`
 }
 
-// POST @BasePath/track
+// POST @BasePath/owntracks
 //
-//	@Summary		Track location
-//	@Description	Validate and records the posted location
+//	@Summary		OwnTracks tracking
+//	@Description	Validate and record OwnTracks tracking information
 //	@Accept			json
 //	@Produce		json
 //	@Success		200			{object}	ServerInfo
@@ -118,12 +120,18 @@ type ServerInfo struct {
 //	@Param			X-Limit-U	header		string			false	"OwnTracks user (optional)"
 //	@Param			X-Limit-D	header		string			false	"OwnTracks device id (optional)"
 //	@Param			payload		body		TrackPayload	true	"OwnTracks JSON Payload"
-//	@Success		200			{array}		object			"Empty JSON a rray []"
-//	@Failure		400			{string}	string			"Bad JSON or bad request"
+//	@Success		200			{array}		object			"Empty JSON array []"
+//	@Failure		400			{string}	string			"server error"
 //	@Failure		401			{string}	string			"Invalid or missing authentication"
-//	@Failure		405
-//	@Router			/api/v1/track [post]
-func (api *API) TrackPost(w http.ResponseWriter, r *http.Request) {
+//	@Failure		405			{string}	string			"server error"
+//	@Failure		500			{string}	string			"server error"
+//	@Router			/api/v1/owntracks [post]
+func (api *API) OwntracksPost(w http.ResponseWriter, r *http.Request) {
+	user, secret, ok := r.BasicAuth()
+	if !ok {
+		api.sendError(w, r, http.StatusBadRequest, nil)
+		return
+	}
 	body, err := io.ReadAll(r.Body)
 	if err != nil {
 		api.sendError(w, r, http.StatusInternalServerError, err)
@@ -131,28 +139,17 @@ func (api *API) TrackPost(w http.ResponseWriter, r *http.Request) {
 	}
 	defer r.Body.Close()
 	if len(body) > 0 {
-		var payload TrackPayload
+		var payload OwnTracksPayload
 		err = json.Unmarshal(body, &payload)
 		if err != nil {
 			api.sendError(w, r, http.StatusBadRequest, err)
 			return
 		}
+		_ = secret
+		log := filepath.Join(os.TempDir(), user+".json")
+		os.WriteFile(log, body, 0644)
 	}
 	api.sendApplicationJSONResponse(w, r, http.StatusOK, []any{})
-}
-
-type TrackPayload struct {
-	Type      string   `json:"_type"`
-	Latitude  float64  `json:"lat"`
-	Longitude float64  `json:"lon"`
-	Timestamp int64    `json:"tst"`
-	Accuracy  int      `json:"acc,omitempty"`
-	Altitude  int      `json:"alt,omitempty"`
-	Battery   int      `json:"batt,omitempty"`
-	TrackerID string   `json:"tid,omitempty"`
-	Topic     string   `json:"topic,omitempty"`
-	Trigger   string   `json:"t,omitempty"`
-	InRegions []string `json:"inregions,omitempty"`
 }
 
 func (api *API) sendApplicationJSONResponse(w http.ResponseWriter, r *http.Request, status int, content any) {
