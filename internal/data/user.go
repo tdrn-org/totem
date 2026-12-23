@@ -27,10 +27,22 @@ import (
 )
 
 func (s *Store) GetUser(ctx context.Context, userID string) (*domain.User, error) {
-	storeUser, err := model.SelectUserByID(ctx, s.driver, userID)
+	txCtx, tx, err := s.driver.BeginTx(ctx)
 	if err != nil {
 		return nil, err
 	}
+	defer tx.RollbackUncommitedTx(txCtx)
+
+	storeUser, err := model.SelectUserByID(txCtx, tx, userID)
+	if err != nil {
+		return nil, err
+	}
+
+	err = tx.CommitTx(txCtx)
+	if err != nil {
+		return nil, err
+	}
+
 	if storeUser == nil {
 		return nil, nil
 	}
@@ -42,10 +54,22 @@ func (s *Store) GetUser(ctx context.Context, userID string) (*domain.User, error
 }
 
 func (s *Store) ListUsers(ctx context.Context) ([]*domain.User, error) {
-	storeUsers, err := model.SelectUsers(ctx, s.driver)
+	txCtx, tx, err := s.driver.BeginTx(ctx)
 	if err != nil {
 		return nil, err
 	}
+	defer tx.RollbackUncommitedTx(txCtx)
+
+	storeUsers, err := model.SelectUsers(txCtx, tx)
+	if err != nil {
+		return nil, err
+	}
+
+	err = tx.CommitTx(txCtx)
+	if err != nil {
+		return nil, err
+	}
+
 	users := make([]*domain.User, 0, len(storeUsers))
 	for _, storeUser := range storeUsers {
 		user, err := s.model2User(storeUser)
@@ -58,10 +82,22 @@ func (s *Store) ListUsers(ctx context.Context) ([]*domain.User, error) {
 }
 
 func (s *Store) AddUser(ctx context.Context, name string, defaultLocation *domain.Location) (*domain.User, error) {
-	storeUser, err := model.InsertUser(ctx, s.driver, name, defaultLocation.ID)
+	txCtx, tx, err := s.driver.BeginTx(ctx)
 	if err != nil {
 		return nil, err
 	}
+	defer tx.RollbackUncommitedTx(txCtx)
+
+	storeUser, err := model.InsertUser(txCtx, tx, name, defaultLocation.ID)
+	if err != nil {
+		return nil, err
+	}
+
+	err = tx.CommitTx(txCtx)
+	if err != nil {
+		return nil, err
+	}
+
 	user, err := s.model2User(storeUser)
 	if err != nil {
 		return nil, err
@@ -70,11 +106,23 @@ func (s *Store) AddUser(ctx context.Context, name string, defaultLocation *domai
 }
 
 func (s *Store) AddUserDevice(ctx context.Context, user *domain.User, mac net.HardwareAddr, name string) (*domain.UserDevice, error) {
-	storeUser := model.ExistingUser(s.driver, user.ID, user.Name, user.DefaultLocation.ID)
-	device, err := storeUser.AddDevice(ctx, s.driver, mac, name)
+	txCtx, tx, err := s.driver.BeginTx(ctx)
 	if err != nil {
 		return nil, err
 	}
+	defer tx.RollbackUncommitedTx(txCtx)
+
+	storeUser := model.ExistingUser(user.ID, user.Name, user.DefaultLocation.ID)
+	device, err := storeUser.AddDevice(txCtx, tx, mac, name)
+	if err != nil {
+		return nil, err
+	}
+
+	err = tx.CommitTx(txCtx)
+	if err != nil {
+		return nil, err
+	}
+
 	return s.model2UserDevice(device)
 }
 
@@ -91,13 +139,35 @@ func (s *Store) RemoveUserDevice(ctx context.Context, user *domain.User, mac net
 }
 
 func (s *Store) UpdateUser(ctx context.Context, user *domain.User) error {
+	txCtx, tx, err := s.driver.BeginTx(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.RollbackUncommitedTx(txCtx)
+
 	modelUser := s.user2Model(user)
-	return modelUser.Update(ctx, s.driver)
+	err = modelUser.Update(txCtx, tx)
+	if err != nil {
+		return err
+	}
+
+	return tx.CommitTx(txCtx)
 }
 
 func (s *Store) DeleteUser(ctx context.Context, user *domain.User) error {
+	txCtx, tx, err := s.driver.BeginTx(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.RollbackUncommitedTx(txCtx)
+
 	modelUser := s.user2Model(user)
-	return modelUser.Delete(ctx, s.driver)
+	err = modelUser.Delete(txCtx, tx)
+	if err != nil {
+		return err
+	}
+
+	return tx.CommitTx(txCtx)
 }
 
 func (s *Store) model2User(storeUser *model.User) (*domain.User, error) {
@@ -130,7 +200,7 @@ func (s *Store) model2UserDevice(storeDevice *model.UserDevice) (*domain.UserDev
 }
 
 func (s *Store) user2Model(user *domain.User) *model.User {
-	storeUser := model.ExistingUser(s.driver, user.ID, user.Name, user.DefaultLocation.ID)
+	storeUser := model.ExistingUser(user.ID, user.Name, user.DefaultLocation.ID)
 	for _, device := range user.Devices {
 		storeUser.ExistingDevice(device.MAC, device.Name)
 	}

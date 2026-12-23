@@ -18,12 +18,17 @@ package domain
 
 import "time"
 
+// Coordinates represents a geographic point on Earth defined by latitude and longitude.
+type Coordinates struct {
+	// Latitude is the geographic latitude of the referenced point.
+	Latitude float64
+	// Longitude is the geographic longitude of the referenced point.
+	Longitude float64
+}
+
 // GeographicLocation represents a geographic location.
 type GeographicLocation struct {
-	// Latitude is the geographic latitude of this location.
-	Latitude float64
-	// Longitude is the geographic longitude of this location.
-	Longitude float64
+	Coordinates
 	// Timezone of this geographic location.
 	Timezone *time.Location
 }
@@ -32,14 +37,13 @@ type GeographicLocation struct {
 // Usually a location is assigned to a specific device (Hue bridge,
 // FRITZ!Box, etc.) which operating in exactly this location.
 type Location struct {
+	GeographicLocation
 	// ID is the stable, unique identifier for this location (e.g. "Home").
 	ID string
 	// Name is the human-readable name of this location.
 	Name string
 	// Address is the postal address of this location.
 	Address string
-	// Latitude and Longitude of this location.
-	GeographicLocation
 }
 
 func (l *Location) Equal(other *Location) bool {

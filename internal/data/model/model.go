@@ -24,4 +24,10 @@ import (
 
 //go:embed schema.sqlite.1.sql
 var schemaSQLite1Script []byte
-var SqliteSchemaScriptOption sqlite.ConfigSetter = sqlite.WithSchemaScripts(schemaSQLite1Script)
+
+//go:embed schema.sqlite.2.sql
+var schemaSQLite2Script []byte
+
+var SqliteSchemaScriptOption sqlite.ConfigSetter = sqlite.WithSchemaScripts(
+	schemaSQLite1Script,
+	schemaSQLite2Script)

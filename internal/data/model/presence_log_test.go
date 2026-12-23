@@ -17,10 +17,12 @@
 package model_test
 
 import (
+	"context"
 	"net/netip"
 	"testing"
 
 	"github.com/stretchr/testify/require"
+	"github.com/tdrn-org/go-database"
 	"github.com/tdrn-org/totem/internal/data/model"
 )
 
@@ -28,22 +30,24 @@ func TestPresenceLog(t *testing.T) {
 	driver := newTestDB(t)
 	defer driver.Close()
 
-	// Add User
-	user1, err := model.InsertUser(t.Context(), driver, "user1", "default")
-	require.NoError(t, err)
+	runTestTx(t, driver, func(t *testing.T, ctx context.Context, tx *database.Tx) {
+		// Add User
+		user1, err := model.InsertUser(ctx, tx, "user1", "default")
+		require.NoError(t, err)
 
-	// Add logs
-	log1, err := model.LogPresence(t.Context(), driver, user1.ID, "default", true, netip.Addr{}, "")
-	require.NoError(t, err)
-	log2, err := model.LogPresence(t.Context(), driver, user1.ID, "default", false, netip.Addr{}, "")
-	require.NoError(t, err)
-	log3, err := model.LogPresence(t.Context(), driver, user1.ID, "default", true, netip.Addr{}, "")
-	require.NoError(t, err)
+		// Add logs
+		log1, err := model.LogPresence(ctx, tx, user1.ID, "default", true, netip.Addr{}, "")
+		require.NoError(t, err)
+		log2, err := model.LogPresence(ctx, tx, user1.ID, "default", false, netip.Addr{}, "")
+		require.NoError(t, err)
+		log3, err := model.LogPresence(ctx, tx, user1.ID, "default", true, netip.Addr{}, "")
+		require.NoError(t, err)
 
-	// Select logs
-	logs, err := model.SelectPresenceLogByUserID(t.Context(), driver, log1.UserID)
-	require.NoError(t, err)
-	require.Len(t, logs, 2)
-	require.Equal(t, log2, logs[1])
-	require.Equal(t, log3, logs[0])
+		// Select logs
+		logs, err := model.SelectPresenceLogByUserID(ctx, tx, log1.UserID)
+		require.NoError(t, err)
+		require.Len(t, logs, 2)
+		require.Equal(t, log2, logs[1])
+		require.Equal(t, log3, logs[0])
+	})
 }

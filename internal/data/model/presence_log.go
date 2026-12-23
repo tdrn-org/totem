@@ -39,14 +39,8 @@ var deletePresenceLogByPKSQL string
 //go:embed presence_log.insert.sql
 var insertPresenceLogSQL string
 
-func LogPresence(ctx context.Context, driver *database.Driver, userID, locationID string, active bool, ip netip.Addr, name string) (*PresenceLog, error) {
-	txCtx, tx, err := driver.BeginTx(ctx)
-	if err != nil {
-		return nil, err
-	}
-	defer tx.RollbackUncommitedTx(txCtx)
-
-	err = tx.ExecTx(txCtx, deletePresenceLogByPKSQL, userID, locationID, active)
+func LogPresence(ctx context.Context, tx *database.Tx, userID, locationID string, active bool, ip netip.Addr, name string) (*PresenceLog, error) {
+	err := tx.ExecTx(ctx, deletePresenceLogByPKSQL, userID, locationID, active)
 	if err != nil {
 		return nil, err
 	}
@@ -58,30 +52,18 @@ func LogPresence(ctx context.Context, driver *database.Driver, userID, locationI
 		Name:       name,
 		Timestamp:  database.Now(),
 	}
-	err = tx.ExecTx(txCtx, insertPresenceLogSQL, log.UserID, log.LocationID, log.Active, log.IP, log.Name, log.Timestamp)
+	err = tx.ExecTx(ctx, insertPresenceLogSQL, log.UserID, log.LocationID, log.Active, log.IP, log.Name, log.Timestamp)
 	if err != nil {
 		return nil, err
 	}
-
-	err = tx.CommitTx(txCtx)
-	if err != nil {
-		return nil, err
-	}
-
 	return log, nil
 }
 
 //go:embed presence_log.select_by_user_id.sql
 var selectPresenceLogByUserIDSQL string
 
-func SelectPresenceLogByUserID(ctx context.Context, driver *database.Driver, userID string) ([]*PresenceLog, error) {
-	txCtx, tx, err := driver.BeginTx(ctx)
-	if err != nil {
-		return nil, err
-	}
-	defer tx.RollbackUncommitedTx(txCtx)
-
-	rows, err := tx.QueryTx(txCtx, selectPresenceLogByUserIDSQL, userID)
+func SelectPresenceLogByUserID(ctx context.Context, tx *database.Tx, userID string) ([]*PresenceLog, error) {
+	rows, err := tx.QueryTx(ctx, selectPresenceLogByUserIDSQL, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -97,26 +79,14 @@ func SelectPresenceLogByUserID(ctx context.Context, driver *database.Driver, use
 		}
 		logs = append(logs, log)
 	}
-
-	err = tx.CommitTx(txCtx)
-	if err != nil {
-		return nil, err
-	}
-
 	return logs, nil
 }
 
 //go:embed presence_log.select_by_location_id.sql
 var selectPresenceLogByLocationIDSQL string
 
-func SelectPresenceLogByLocationID(ctx context.Context, driver *database.Driver, locationID string) ([]*PresenceLog, error) {
-	txCtx, tx, err := driver.BeginTx(ctx)
-	if err != nil {
-		return nil, err
-	}
-	defer tx.RollbackUncommitedTx(txCtx)
-
-	rows, err := tx.QueryTx(txCtx, selectPresenceLogByLocationIDSQL, locationID)
+func SelectPresenceLogByLocationID(ctx context.Context, tx *database.Tx, locationID string) ([]*PresenceLog, error) {
+	rows, err := tx.QueryTx(ctx, selectPresenceLogByLocationIDSQL, locationID)
 	if err != nil {
 		return nil, err
 	}
@@ -132,11 +102,5 @@ func SelectPresenceLogByLocationID(ctx context.Context, driver *database.Driver,
 		}
 		logs = append(logs, log)
 	}
-
-	err = tx.CommitTx(txCtx)
-	if err != nil {
-		return nil, err
-	}
-
 	return logs, nil
 }

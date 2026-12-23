@@ -17,6 +17,7 @@
 package model_test
 
 import (
+	"context"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -31,6 +32,15 @@ func newTestDB(t *testing.T) *database.Driver {
 	from, to, err := driver.UpdateSchema(t.Context())
 	require.NoError(t, err)
 	require.Equal(t, database.SchemaNone, from)
-	require.Equal(t, 1, to)
+	require.Equal(t, 2, to)
 	return driver
+}
+
+func runTestTx(t *testing.T, driver *database.Driver, testFunc func(*testing.T, context.Context, *database.Tx)) {
+	txCtx, tx, err := driver.BeginTx(t.Context())
+	require.NoError(t, err)
+	defer tx.RollbackUncommitedTx(txCtx)
+	testFunc(t, txCtx, tx)
+	err = tx.CommitTx(txCtx)
+	require.NoError(t, err)
 }

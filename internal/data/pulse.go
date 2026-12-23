@@ -31,7 +31,7 @@ func (s *Store) SavePulse(ctx context.Context, pulse *pulse.Pulse) error {
 	}
 	defer tx.RollbackUncommitedTx(txCtx)
 
-	_, err = model.InsertPulse(txCtx, s.driver, pulse)
+	_, err = model.InsertPulse(txCtx, tx, pulse)
 	if err != nil {
 		return err
 	}
@@ -45,10 +45,22 @@ func (s *Store) SavePulse(ctx context.Context, pulse *pulse.Pulse) error {
 }
 
 func (s *Store) ListAgentPulses(ctx context.Context, agent string) ([]*pulse.Pulse, error) {
-	storePulses, err := model.SelectPulsesByAgent(ctx, s.driver, agent)
+	txCtx, tx, err := s.driver.BeginTx(ctx)
 	if err != nil {
 		return nil, err
 	}
+	defer tx.RollbackUncommitedTx(txCtx)
+
+	storePulses, err := model.SelectPulsesByAgent(txCtx, tx, agent)
+	if err != nil {
+		return nil, err
+	}
+
+	err = tx.CommitTx(txCtx)
+	if err != nil {
+		return nil, err
+	}
+
 	pulses := make([]*pulse.Pulse, 0, len(storePulses))
 	for _, storPulse := range storePulses {
 		pulse := s.model2Pulse(storPulse)
@@ -72,10 +84,22 @@ func (s *Store) model2Pulse(storePulse *model.Pulse) *pulse.Pulse {
 }
 
 func (s *Store) ListPulses(ctx context.Context) ([]*pulse.Pulse, error) {
-	storePulses, err := model.SelectPulses(ctx, s.driver)
+	txCtx, tx, err := s.driver.BeginTx(ctx)
 	if err != nil {
 		return nil, err
 	}
+	defer tx.RollbackUncommitedTx(txCtx)
+
+	storePulses, err := model.SelectPulses(txCtx, tx)
+	if err != nil {
+		return nil, err
+	}
+
+	err = tx.CommitTx(txCtx)
+	if err != nil {
+		return nil, err
+	}
+
 	pulses := make([]*pulse.Pulse, 0, len(storePulses))
 	for _, storPulse := range storePulses {
 		pulse := s.model2Pulse(storPulse)
@@ -85,5 +109,16 @@ func (s *Store) ListPulses(ctx context.Context) ([]*pulse.Pulse, error) {
 }
 
 func (s *Store) DeletePulse(ctx context.Context, id string) error {
-	return model.DeletePulsesByID(ctx, s.driver, id)
+	txCtx, tx, err := s.driver.BeginTx(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.RollbackUncommitedTx(txCtx)
+
+	err = model.DeletePulsesByID(txCtx, tx, id)
+	if err != nil {
+		return err
+	}
+
+	return tx.CommitTx(txCtx)
 }

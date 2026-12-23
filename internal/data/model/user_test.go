@@ -17,10 +17,12 @@
 package model_test
 
 import (
+	"context"
 	"net"
 	"testing"
 
 	"github.com/stretchr/testify/require"
+	"github.com/tdrn-org/go-database"
 	"github.com/tdrn-org/totem/internal/data/model"
 )
 
@@ -28,29 +30,31 @@ func TestUser(t *testing.T) {
 	driver := newTestDB(t)
 	defer driver.Close()
 
-	// Inert user
-	user1, err := model.InsertUser(t.Context(), driver, "user1", "default")
-	require.NoError(t, err)
+	runTestTx(t, driver, func(t *testing.T, ctx context.Context, tx *database.Tx) {
+		// Insert user
+		user1, err := model.InsertUser(ctx, tx, "user1", "default")
+		require.NoError(t, err)
 
-	// Add user device
-	device1MAC, _ := net.ParseMAC("01:02:03:04:05:06")
-	device1, err := user1.AddDevice(t.Context(), driver, device1MAC, "Device1")
-	require.NoError(t, err)
-	require.Equal(t, device1MAC.String(), device1.MAC)
+		// Add user device
+		device1MAC, _ := net.ParseMAC("01:02:03:04:05:06")
+		device1, err := user1.AddDevice(ctx, tx, device1MAC, "Device1")
+		require.NoError(t, err)
+		require.Equal(t, device1MAC.String(), device1.MAC)
 
-	// Select all users (1)
-	users, err := model.SelectUsers(t.Context(), driver)
-	require.NoError(t, err)
-	require.Len(t, users, 1)
-	user2 := users[0]
-	require.Equal(t, user1, user2)
+		// Select all users (1)
+		users, err := model.SelectUsers(ctx, tx)
+		require.NoError(t, err)
+		require.Len(t, users, 1)
+		user2 := users[0]
+		require.Equal(t, user1, user2)
 
-	// Delete user
-	err = user2.Delete(t.Context(), driver)
-	require.NoError(t, err)
+		// Delete user
+		err = user2.Delete(ctx, tx)
+		require.NoError(t, err)
 
-	// Select all users (0)
-	users, err = model.SelectUsers(t.Context(), driver)
-	require.NoError(t, err)
-	require.Len(t, users, 0)
+		// Select all users (0)
+		users, err = model.SelectUsers(ctx, tx)
+		require.NoError(t, err)
+		require.Len(t, users, 0)
+	})
 }

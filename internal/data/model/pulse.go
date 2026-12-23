@@ -36,13 +36,7 @@ type Pulse struct {
 var insertPulseSQL string
 
 // InsertPulse inserts a new pulse.
-func InsertPulse(ctx context.Context, driver *database.Driver, pulse *pulse.Pulse) (*Pulse, error) {
-	txCtx, tx, err := driver.BeginTx(ctx)
-	if err != nil {
-		return nil, err
-	}
-	defer tx.RollbackUncommitedTx(txCtx)
-
+func InsertPulse(ctx context.Context, tx *database.Tx, pulse *pulse.Pulse) (*Pulse, error) {
 	storePulse := &Pulse{
 		ID:          database.NewID(),
 		Agent:       pulse.Agent,
@@ -50,16 +44,10 @@ func InsertPulse(ctx context.Context, driver *database.Driver, pulse *pulse.Puls
 		ScheduledAt: database.Time2DB(pulse.ScheduledAt),
 		CreatedAt:   database.Time2DB(tx.Now()),
 	}
-	err = tx.ExecTx(txCtx, insertPulseSQL, storePulse.ID, storePulse.Agent, storePulse.Message, storePulse.ScheduledAt, storePulse.CreatedAt)
+	err := tx.ExecTx(ctx, insertPulseSQL, storePulse.ID, storePulse.Agent, storePulse.Message, storePulse.ScheduledAt, storePulse.CreatedAt)
 	if err != nil {
 		return nil, err
 	}
-
-	err = tx.CommitTx(txCtx)
-	if err != nil {
-		return nil, err
-	}
-
 	pulse.ID, pulse.CreatedAt = storePulse.ID, database.DB2Time(storePulse.CreatedAt)
 	return storePulse, nil
 }
@@ -67,14 +55,8 @@ func InsertPulse(ctx context.Context, driver *database.Driver, pulse *pulse.Puls
 //go:embed pulse.select_by_agent.sql
 var selectPulseByAgentSQL string
 
-func SelectPulsesByAgent(ctx context.Context, driver *database.Driver, agent string) ([]*Pulse, error) {
-	txCtx, tx, err := driver.BeginTx(ctx)
-	if err != nil {
-		return nil, err
-	}
-	defer tx.RollbackUncommitedTx(txCtx)
-
-	rows, err := tx.QueryTx(txCtx, selectPulseByAgentSQL, agent)
+func SelectPulsesByAgent(ctx context.Context, tx *database.Tx, agent string) ([]*Pulse, error) {
+	rows, err := tx.QueryTx(ctx, selectPulseByAgentSQL, agent)
 	if err != nil {
 		return nil, err
 	}
@@ -90,26 +72,14 @@ func SelectPulsesByAgent(ctx context.Context, driver *database.Driver, agent str
 		}
 		pulses = append(pulses, pulse)
 	}
-
-	err = tx.CommitTx(txCtx)
-	if err != nil {
-		return nil, err
-	}
-
 	return pulses, nil
 }
 
 //go:embed pulse.select.sql
 var selectPulseSQL string
 
-func SelectPulses(ctx context.Context, driver *database.Driver) ([]*Pulse, error) {
-	txCtx, tx, err := driver.BeginTx(ctx)
-	if err != nil {
-		return nil, err
-	}
-	defer tx.RollbackUncommitedTx(txCtx)
-
-	rows, err := tx.QueryTx(txCtx, selectPulseSQL)
+func SelectPulses(ctx context.Context, tx *database.Tx) ([]*Pulse, error) {
+	rows, err := tx.QueryTx(ctx, selectPulseSQL)
 	if err != nil {
 		return nil, err
 	}
@@ -123,47 +93,19 @@ func SelectPulses(ctx context.Context, driver *database.Driver) ([]*Pulse, error
 		}
 		pulses = append(pulses, pulse)
 	}
-
-	err = tx.CommitTx(txCtx)
-	if err != nil {
-		return nil, err
-	}
-
 	return pulses, nil
 }
 
 //go:embed pulse.delete_by_id.sql
 var deletePulseByIDSQL string
 
-func DeletePulsesByID(ctx context.Context, driver *database.Driver, id string) error {
-	txCtx, tx, err := driver.BeginTx(ctx)
-	if err != nil {
-		return err
-	}
-	defer tx.RollbackUncommitedTx(txCtx)
-
-	err = tx.ExecTx(txCtx, deletePulseByIDSQL, id)
-	if err != nil {
-		return err
-	}
-
-	return tx.CommitTx(txCtx)
+func DeletePulsesByID(ctx context.Context, tx *database.Tx, id string) error {
+	return tx.ExecTx(ctx, deletePulseByIDSQL, id)
 }
 
 //go:embed pulse.delete_by_agent.sql
 var deletePulseByAgentSQL string
 
-func DeletePulsesByAgent(ctx context.Context, driver *database.Driver, agent string) error {
-	txCtx, tx, err := driver.BeginTx(ctx)
-	if err != nil {
-		return err
-	}
-	defer tx.RollbackUncommitedTx(txCtx)
-
-	err = tx.ExecTx(txCtx, deletePulseByAgentSQL, agent)
-	if err != nil {
-		return err
-	}
-
-	return tx.CommitTx(txCtx)
+func DeletePulsesByAgent(ctx context.Context, tx *database.Tx, agent string) error {
+	return tx.ExecTx(ctx, deletePulseByAgentSQL, agent)
 }

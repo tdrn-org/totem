@@ -41,34 +41,22 @@ type UserDevice struct {
 var insertUserSQL string
 
 // InsertUser inserts a new user without any devices.
-func InsertUser(ctx context.Context, driver *database.Driver, name, defaultLocationID string) (*User, error) {
-	txCtx, tx, err := driver.BeginTx(ctx)
-	if err != nil {
-		return nil, err
-	}
-	defer tx.RollbackUncommitedTx(txCtx)
-
+func InsertUser(ctx context.Context, tx *database.Tx, name, defaultLocationID string) (*User, error) {
 	user := &User{
 		ID:                database.NewID(),
 		Name:              name,
 		DefaultLocationID: defaultLocationID,
 		Devices:           []*UserDevice{},
 	}
-	err = tx.ExecTx(txCtx, insertUserSQL, user.ID, user.Name, user.DefaultLocationID)
+	err := tx.ExecTx(ctx, insertUserSQL, user.ID, user.Name, user.DefaultLocationID)
 	if err != nil {
 		return nil, err
 	}
-
-	err = tx.CommitTx(txCtx)
-	if err != nil {
-		return nil, err
-	}
-
 	return user, nil
 }
 
 // ExistingUser creates a new user without any devices, from already stored data
-func ExistingUser(driver *database.Driver, id, name, defaultLocationID string) *User {
+func ExistingUser(id, name, defaultLocationID string) *User {
 	return &User{
 		ID:                id,
 		Name:              name,
@@ -92,23 +80,12 @@ func (u *User) ExistingDevice(mac net.HardwareAddr, name string) *UserDevice {
 var updateUserByIDSQL string
 
 // Update updates the stored data for the user as well as any associated device
-func (u *User) Update(ctx context.Context, driver *database.Driver) error {
-	txCtx, tx, err := driver.BeginTx(ctx)
+func (u *User) Update(ctx context.Context, tx *database.Tx) error {
+	err := tx.ExecTx(ctx, updateUserByIDSQL, u.Name, u.DefaultLocationID, u.ID)
 	if err != nil {
 		return err
 	}
-	defer tx.RollbackUncommitedTx(txCtx)
-
-	err = tx.ExecTx(txCtx, updateUserByIDSQL, u.Name, u.DefaultLocationID, u.ID)
-	if err != nil {
-		return err
-	}
-	err = u.updateUserDevices(txCtx, tx)
-	if err != nil {
-		return err
-	}
-
-	return tx.CommitTx(txCtx)
+	return u.updateUserDevices(ctx, tx)
 }
 
 //go:embed user_device.update_by_mac.sql
@@ -128,28 +105,16 @@ func (u *User) updateUserDevices(ctx context.Context, tx *database.Tx) error {
 var insertUserDeviceSQL string
 
 // AddDevice creates and stores a new device for the given user.
-func (u *User) AddDevice(ctx context.Context, driver *database.Driver, mac net.HardwareAddr, name string) (*UserDevice, error) {
-	txCtx, tx, err := driver.BeginTx(ctx)
-	if err != nil {
-		return nil, err
-	}
-	defer tx.RollbackUncommitedTx(txCtx)
-
+func (u *User) AddDevice(ctx context.Context, tx *database.Tx, mac net.HardwareAddr, name string) (*UserDevice, error) {
 	device := &UserDevice{
 		MAC:    mac.String(),
 		Name:   name,
 		UserID: u.ID,
 	}
-	err = tx.ExecTx(txCtx, insertUserDeviceSQL, device.MAC, device.Name, device.UserID)
+	err := tx.ExecTx(ctx, insertUserDeviceSQL, device.MAC, device.Name, device.UserID)
 	if err != nil {
 		return nil, err
 	}
-
-	err = tx.CommitTx(txCtx)
-	if err != nil {
-		return nil, err
-	}
-
 	u.Devices = append(u.Devices, device)
 	return device, nil
 }
@@ -158,24 +123,12 @@ func (u *User) AddDevice(ctx context.Context, driver *database.Driver, mac net.H
 var deleteUserDeviceByMACSQL string
 
 // RemoveDevice removes and deletes the given device for the given user.
-func (u *User) RemoveDevice(ctx context.Context, driver *database.Driver, mac net.HardwareAddr) error {
-	txCtx, tx, err := driver.BeginTx(ctx)
-	if err != nil {
-		return err
-	}
-	defer tx.RollbackUncommitedTx(txCtx)
-
+func (u *User) RemoveDevice(ctx context.Context, tx *database.Tx, mac net.HardwareAddr) error {
 	macString := mac.String()
-	err = tx.ExecTx(txCtx, deleteUserDeviceByMACSQL, macString)
+	err := tx.ExecTx(ctx, deleteUserDeviceByMACSQL, macString)
 	if err != nil {
 		return err
 	}
-
-	err = tx.CommitTx(txCtx)
-	if err != nil {
-		return err
-	}
-
 	n := 0
 	for _, device := range u.Devices {
 		if device.MAC != macString {
@@ -191,14 +144,8 @@ func (u *User) RemoveDevice(ctx context.Context, driver *database.Driver, mac ne
 var selectUserByIDSQL string
 
 // SelectUsers load all stored users.
-func SelectUserByID(ctx context.Context, driver *database.Driver, userID string) (*User, error) {
-	txCtx, tx, err := driver.BeginTx(ctx)
-	if err != nil {
-		return nil, err
-	}
-	defer tx.RollbackUncommitedTx(txCtx)
-
-	userRows, err := tx.QueryTx(txCtx, selectUserByIDSQL, userID)
+func SelectUserByID(ctx context.Context, tx *database.Tx, userID string) (*User, error) {
+	userRows, err := tx.QueryTx(ctx, selectUserByIDSQL, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -210,18 +157,12 @@ func SelectUserByID(ctx context.Context, driver *database.Driver, userID string)
 		if err != nil {
 			return nil, err
 		}
-		userDevices, err := user.selectUserDevices(txCtx, tx)
+		userDevices, err := user.selectUserDevices(ctx, tx)
 		if err != nil {
 			return nil, err
 		}
 		user.Devices = userDevices
 	}
-
-	err = tx.CommitTx(txCtx)
-	if err != nil {
-		return nil, err
-	}
-
 	return user, nil
 }
 
@@ -229,15 +170,9 @@ func SelectUserByID(ctx context.Context, driver *database.Driver, userID string)
 var selectUserSQL string
 
 // SelectUsers load all stored users.
-func SelectUsers(ctx context.Context, driver *database.Driver) ([]*User, error) {
-	txCtx, tx, err := driver.BeginTx(ctx)
-	if err != nil {
-		return nil, err
-	}
-	defer tx.RollbackUncommitedTx(txCtx)
-
+func SelectUsers(ctx context.Context, tx *database.Tx) ([]*User, error) {
 	users := make([]*User, 0)
-	userRows, err := tx.QueryTx(txCtx, selectUserSQL)
+	userRows, err := tx.QueryTx(ctx, selectUserSQL)
 	if err != nil {
 		return nil, err
 	}
@@ -248,19 +183,13 @@ func SelectUsers(ctx context.Context, driver *database.Driver) ([]*User, error) 
 		if err != nil {
 			return nil, err
 		}
-		userDevices, err := user.selectUserDevices(txCtx, tx)
+		userDevices, err := user.selectUserDevices(ctx, tx)
 		if err != nil {
 			return nil, err
 		}
 		user.Devices = userDevices
 		users = append(users, user)
 	}
-
-	err = tx.CommitTx(txCtx)
-	if err != nil {
-		return nil, err
-	}
-
 	return users, nil
 }
 
@@ -294,21 +223,10 @@ var deleteUserDevicesByUserIDSQL string
 var deleteUserByIDSQL string
 
 // Delete deletes the given user and any associated user device
-func (u *User) Delete(ctx context.Context, driver *database.Driver) error {
-	txCtx, tx, err := driver.BeginTx(ctx)
+func (u *User) Delete(ctx context.Context, tx *database.Tx) error {
+	err := tx.ExecTx(ctx, deleteUserDevicesByUserIDSQL, u.ID)
 	if err != nil {
 		return err
 	}
-	defer tx.RollbackUncommitedTx(txCtx)
-
-	err = tx.ExecTx(txCtx, deleteUserDevicesByUserIDSQL, u.ID)
-	if err != nil {
-		return err
-	}
-	err = tx.ExecTx(txCtx, deleteUserByIDSQL, u.ID)
-	if err != nil {
-		return err
-	}
-
-	return tx.CommitTx(txCtx)
+	return tx.ExecTx(ctx, deleteUserByIDSQL, u.ID)
 }

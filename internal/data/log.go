@@ -36,18 +36,42 @@ type UserPresenceLog struct {
 }
 
 func (s *Store) LogUserPresence(ctx context.Context, user *domain.User, location *domain.Location, active bool, ip netip.Addr, name string) (*UserPresenceLog, error) {
-	storeLog, err := model.LogPresence(ctx, s.driver, user.ID, location.ID, active, ip, name)
+	txCtx, tx, err := s.driver.BeginTx(ctx)
 	if err != nil {
 		return nil, err
 	}
+	defer tx.RollbackUncommitedTx(txCtx)
+
+	storeLog, err := model.LogPresence(txCtx, tx, user.ID, location.ID, active, ip, name)
+	if err != nil {
+		return nil, err
+	}
+
+	err = tx.CommitTx(txCtx)
+	if err != nil {
+		return nil, err
+	}
+
 	return s.model2UserPresenceLog(user, storeLog), nil
 }
 
 func (s *Store) ListUserPresenceLogs(ctx context.Context, user *domain.User, lastOnly bool) ([]*UserPresenceLog, error) {
-	storeLogs, err := model.SelectPresenceLogByUserID(ctx, s.driver, user.ID)
+	txCtx, tx, err := s.driver.BeginTx(ctx)
 	if err != nil {
 		return nil, err
 	}
+	defer tx.RollbackUncommitedTx(txCtx)
+
+	storeLogs, err := model.SelectPresenceLogByUserID(txCtx, tx, user.ID)
+	if err != nil {
+		return nil, err
+	}
+
+	err = tx.CommitTx(txCtx)
+	if err != nil {
+		return nil, err
+	}
+
 	locationMap := make(map[string]string, len(storeLogs))
 	logs := make([]*UserPresenceLog, 0, len(storeLogs))
 	for _, storeLog := range storeLogs {
@@ -64,10 +88,22 @@ func (s *Store) ListUserPresenceLogs(ctx context.Context, user *domain.User, las
 }
 
 func (s *Store) ListLocationPresenceLogs(ctx context.Context, location *domain.Location) ([]*UserPresenceLog, error) {
-	storeLogs, err := model.SelectPresenceLogByLocationID(ctx, s.driver, location.ID)
+	txCtx, tx, err := s.driver.BeginTx(ctx)
 	if err != nil {
 		return nil, err
 	}
+	defer tx.RollbackUncommitedTx(txCtx)
+
+	storeLogs, err := model.SelectPresenceLogByLocationID(txCtx, tx, location.ID)
+	if err != nil {
+		return nil, err
+	}
+
+	err = tx.CommitTx(txCtx)
+	if err != nil {
+		return nil, err
+	}
+
 	userMap := make(map[string]string, len(storeLogs))
 	logs := make([]*UserPresenceLog, 0, len(storeLogs))
 	for _, storeLog := range storeLogs {

@@ -62,7 +62,7 @@ func newDataStore(t *testing.T) *data.Store {
 	from, to, err := driver.UpdateSchema(t.Context())
 	require.NoError(t, err)
 	require.Equal(t, database.SchemaNone, from)
-	require.Equal(t, 1, to)
+	require.Equal(t, 2, to)
 	return data.NewStore(&dummyRuntime{}, driver, t.Name())
 }
 
