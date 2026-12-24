@@ -14,4 +14,28 @@
  * limitations under the License.
  */
 
-package location
+package tracking
+
+import (
+	"context"
+	"time"
+
+	"github.com/tdrn-org/totem/internal/domain"
+)
+
+type UserTracking struct {
+	domain.Coordinates
+	Timestamp time.Time
+	POI       string
+}
+
+type UserPOI struct {
+	Lat      float64
+	Lon      float64
+	RadiusKM float64
+	Name     string
+}
+
+type UserTrackingService interface {
+	CheckUser(ctx context.Context, user *domain.User) ([]*UserTracking, error)
+}

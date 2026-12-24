@@ -1,0 +1,21 @@
+INSERT INTO
+    tracking_poi(
+        user_id,
+        lat,
+        lat_min,
+        lat_max,
+        lon,
+        lon_min,
+        lon_max,
+        name
+    )
+VALUES(
+    $1,
+    $2,
+    $3,
+    $4,
+    $5,
+    $6,
+    $7,
+    $8
+)
