@@ -32,14 +32,14 @@ type TrackingLog struct {
 	Timestamp int64   `db:"timestamp"`
 }
 
-//go:embed tracking_log.delete_by_timestamp.sql
-var deleteTrackingLogByTimestampSQL string
+//go:embed tracking_log.delete_by_ts_or_poi.sql
+var deleteTrackingLogByTSorPOISQL string
 
 //go:embed tracking_log.insert.sql
 var insertTrackingLogSQL string
 
 func LogTracking(ctx context.Context, tx *database.Tx, userID string, lat, lon float64, poi string, timestamp time.Time) (*TrackingLog, error) {
-	err := tx.ExecTx(ctx, deleteTrackingLogByTimestampSQL, userID, database.Time2DB(time.Now().Add(-24*time.Hour)))
+	err := tx.ExecTx(ctx, deleteTrackingLogByTSorPOISQL, userID, database.Time2DB(time.Now().Add(-24*time.Hour)), poi)
 	if err != nil {
 		return nil, err
 	}
