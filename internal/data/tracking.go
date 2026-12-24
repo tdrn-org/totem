@@ -22,7 +22,47 @@ import (
 	"time"
 
 	"github.com/tdrn-org/totem/internal/data/model"
+	"github.com/tdrn-org/totem/internal/domain/tracking"
 )
+
+func (s *Store) MatchPOI(ctx context.Context, login string, lat, lon float64) (*tracking.UserPOI, error) {
+	txCtx, tx, err := s.driver.BeginTx(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer tx.RollbackUncommitedTx(txCtx)
+
+	user, err := model.SelectUserByTrackingLogin(txCtx, tx, login)
+	if err != nil {
+		return nil, err
+	}
+	if user == nil {
+		return nil, nil
+	}
+	pois, err := model.SelectTrackingPOIsByCoords(ctx, tx, user.ID, lat, lon)
+	if err != nil {
+		return nil, err
+	}
+
+	err = tx.CommitTx(txCtx)
+	if err != nil {
+		return nil, err
+	}
+
+	if len(pois) == 0 {
+		return nil, nil
+	}
+	return s.model2UserPOI(pois[0]), nil
+}
+
+func (s *Store) model2UserPOI(storePOI *model.TrackingPOI) *tracking.UserPOI {
+	return &tracking.UserPOI{
+		Lat:      storePOI.Lat,
+		Lon:      storePOI.Lon,
+		RadiusKM: 0.0, // TODO: Fill
+		Name:     storePOI.Name,
+	}
+}
 
 func (s *Store) LogTracking(ctx context.Context, login, password string, lat, lon float64, poi string, timestamp time.Time) error {
 	txCtx, tx, err := s.driver.BeginTx(ctx)

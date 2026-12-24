@@ -35,6 +35,18 @@ func NewUserTracker(host Host) *UserTracker {
 }
 
 func (t *UserTracker) LogTracking(ctx context.Context, login, password string, lat, lon float64, timestamp time.Time, poi bool) error {
-	err := t.host.DataStore().LogTracking(ctx, login, password, lat, lon, "", timestamp)
-	return err
+	matchingPOI, err := t.host.DataStore().MatchPOI(ctx, login, lat, lon)
+	if err != nil {
+		return err
+	}
+	poiName := ""
+	if matchingPOI != nil {
+		poiName = matchingPOI.Name
+	}
+	err = t.host.DataStore().LogTracking(ctx, login, password, lat, lon, poiName, timestamp)
+	if err != nil {
+		return err
+	}
+	// TODO: Send notifications
+	return nil
 }
