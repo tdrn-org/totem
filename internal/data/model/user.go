@@ -40,6 +40,7 @@ type UserDevice struct {
 
 type UserTracking struct {
 	UserID   string `db:"user_id"`
+	Login    string `db:"login"`
 	Password string `db:"password"`
 }
 
@@ -83,9 +84,10 @@ func (u *User) ExistingDevice(mac net.HardwareAddr, name string) *UserDevice {
 }
 
 // ExistingTracking creates a tracking for the given user, from already stored data
-func (u *User) ExistingTracking(password string) *UserTracking {
+func (u *User) ExistingTracking(login, password string) *UserTracking {
 	tracking := &UserTracking{
 		UserID:   u.ID,
+		Login:    login,
 		Password: password,
 	}
 	u.Tracking = tracking
@@ -128,7 +130,7 @@ func (u *User) updateUserTracking(ctx context.Context, tx *database.Tx) error {
 	if u.Tracking == nil {
 		return nil
 	}
-	return tx.ExecTx(ctx, updateUserTrackingByUserIDSQL, u.Tracking.Password, u.Tracking.UserID)
+	return tx.ExecTx(ctx, updateUserTrackingByUserIDSQL, u.Tracking.Login, u.Tracking.Password, u.Tracking.UserID)
 }
 
 //go:embed user_device.insert.sql
@@ -174,12 +176,13 @@ func (u *User) RemoveDevice(ctx context.Context, tx *database.Tx, mac net.Hardwa
 var insertUserTrackingSQL string
 
 // AddTracking creates and stores a tracking for the given user.
-func (u *User) AddTracking(ctx context.Context, tx *database.Tx, password string) (*UserTracking, error) {
+func (u *User) AddTracking(ctx context.Context, tx *database.Tx, login, password string) (*UserTracking, error) {
 	tracking := &UserTracking{
 		UserID:   u.ID,
+		Login:    login,
 		Password: password,
 	}
-	err := tx.ExecTx(ctx, insertUserTrackingSQL, tracking.UserID, tracking.Password)
+	err := tx.ExecTx(ctx, insertUserTrackingSQL, tracking.UserID, tracking.Login, tracking.Password)
 	if err != nil {
 		return nil, err
 	}
@@ -226,19 +229,17 @@ func SelectUserByID(ctx context.Context, tx *database.Tx, userID string) (*User,
 	return user, nil
 }
 
-//go:embed user.select_by_name.sql
-var selectUserByNameSQL string
+//go:embed user.select_by_tracking_login.sql
+var selectUserByTrackingLoginSQL string
 
 // SelectUserByName loads an user by it's name.
-func SelectUserByName(ctx context.Context, tx *database.Tx, name string) (*User, error) {
-	userRow, err := tx.QueryRowTx(ctx, selectUserByNameSQL, name)
+func SelectUserByTrackingLogin(ctx context.Context, tx *database.Tx, login string) (*User, error) {
+	userRow, err := tx.QueryRowTx(ctx, selectUserByTrackingLoginSQL, login)
 	if err != nil {
 		return nil, err
 	}
-	user := &User{
-		Name: name,
-	}
-	err = database.ScanRow(userRow, user, "id", "default_location_id")
+	user := &User{}
+	err = database.ScanRow(userRow, user, "id", "name", "default_location_id")
 	if database.NoRows(err) {
 		return nil, nil
 	} else if err != nil {
@@ -323,7 +324,7 @@ func (u *User) selectUserTracking(ctx context.Context, tx *database.Tx) (*UserTr
 	userTracking := &UserTracking{
 		UserID: u.ID,
 	}
-	err = database.ScanRow(userTrackingRow, userTracking, "password")
+	err = database.ScanRow(userTrackingRow, userTracking, "login", "password")
 	if database.NoRows(err) {
 		return nil, nil
 	} else if err != nil {

@@ -1,6 +1,7 @@
 UPDATE
     user_tracking
 SET
-    password = $1
+    login = $1,
+    password = $2
 WHERE
-    user_id = $2
+    user_id = $3

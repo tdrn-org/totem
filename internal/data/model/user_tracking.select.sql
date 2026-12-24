@@ -1,4 +1,5 @@
 SELECT
+    a.login,
     a.password
 FROM
     user_tracking a

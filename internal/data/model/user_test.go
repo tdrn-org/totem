@@ -42,7 +42,7 @@ func TestUser(t *testing.T) {
 		require.Equal(t, device1MAC.String(), device1.MAC)
 
 		// Add user tracking
-		tracking, err := user1.AddTracking(ctx, tx, "password")
+		tracking, err := user1.AddTracking(ctx, tx, "login", "password")
 		require.NoError(t, err)
 		require.Equal(t, tracking.Password, "password")
 
@@ -59,7 +59,7 @@ func TestUser(t *testing.T) {
 		require.Equal(t, user1, user2)
 
 		// Select user (by name)
-		user2, err = model.SelectUserByName(ctx, tx, user1.Name)
+		user2, err = model.SelectUserByTrackingLogin(ctx, tx, user1.Tracking.Login)
 		require.NoError(t, err)
 		require.Equal(t, user1, user2)
 

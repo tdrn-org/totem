@@ -3,8 +3,10 @@
 --
 CREATE TABLE user_tracking(
     user_id TEXT NOT NULL,
+    login TEXT NOT NULL,
     password TEXT NOT NULL,
     PRIMARY KEY(user_id),
+    UNIQUE(login),
     FOREIGN KEY(user_id) REFERENCES user(id)
 );
 --

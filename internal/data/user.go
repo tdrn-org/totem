@@ -216,7 +216,7 @@ func (s *Store) user2Model(user *domain.User) *model.User {
 		storeUser.ExistingDevice(device.MAC, device.Name)
 	}
 	if user.Tracking != nil {
-		storeUser.ExistingTracking(user.Tracking.Password)
+		storeUser.ExistingTracking(user.Tracking.Login, user.Tracking.Password)
 	}
 	return storeUser
 }

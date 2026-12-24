@@ -31,7 +31,7 @@ func (s *Store) LogTracking(ctx context.Context, login, password string, lat, lo
 	}
 	defer tx.RollbackUncommitedTx(txCtx)
 
-	user, err := model.SelectUserByName(txCtx, tx, login)
+	user, err := model.SelectUserByTrackingLogin(txCtx, tx, login)
 	if err != nil {
 		return err
 	}

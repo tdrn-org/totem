@@ -36,5 +36,6 @@ type UserDevice struct {
 }
 
 type UserTracking struct {
+	Login    string
 	Password string
 }
