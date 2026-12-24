@@ -18,6 +18,7 @@ package coords_test
 
 import (
 	"fmt"
+	"math"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -80,4 +81,11 @@ func TestGetBoundingBox(t *testing.T) {
 	fmt.Println(bb6)
 	bb6.Normalize()
 	fmt.Println(bb6)
+}
+
+func TestDistanceKM(t *testing.T) {
+	d1 := coords.DistanceKM(-17.0, 24.0, -1.0, 3.0)
+	d2 := coords.DistanceKM(-1.0, 3.0, -17.0, 24.0)
+	require.Less(t, math.Abs(d1-2906.1466446878003), 0.00001)
+	require.Equal(t, d1, d2)
 }

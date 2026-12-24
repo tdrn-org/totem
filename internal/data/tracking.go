@@ -21,6 +21,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/tdrn-org/totem/internal/coords"
 	"github.com/tdrn-org/totem/internal/data/model"
 	"github.com/tdrn-org/totem/internal/domain/tracking"
 )
@@ -52,14 +53,14 @@ func (s *Store) MatchPOI(ctx context.Context, login string, lat, lon float64) (*
 	if len(pois) == 0 {
 		return nil, nil
 	}
-	return s.model2UserPOI(pois[0]), nil
+	return s.model2UserPOI(pois[0], lat, lon), nil
 }
 
-func (s *Store) model2UserPOI(storePOI *model.TrackingPOI) *tracking.UserPOI {
+func (s *Store) model2UserPOI(storePOI *model.TrackingPOI, lat, lon float64) *tracking.UserPOI {
 	return &tracking.UserPOI{
 		Lat:      storePOI.Lat,
 		Lon:      storePOI.Lon,
-		RadiusKM: 0.0, // TODO: Fill
+		RadiusKM: coords.DistanceKM(lat, lon, storePOI.Lat, storePOI.Lon),
 		Name:     storePOI.Name,
 	}
 }

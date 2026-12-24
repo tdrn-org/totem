@@ -68,9 +68,9 @@ func normalizeLat(lat float64) float64 {
 	return math.Max(-90.0, math.Min(lat, 90.0))
 }
 
-func normalizeLon(min, max float64) (float64, float64) {
-	normalizedMin := min
-	normalizedMax := max
+func normalizeLon(minLon, maxLon float64) (float64, float64) {
+	normalizedMin := minLon
+	normalizedMax := maxLon
 	for normalizedMax-normalizedMin > 360.0 {
 		normalizedMin += 360.0
 	}
@@ -83,4 +83,15 @@ func normalizeLon(min, max float64) (float64, float64) {
 		normalizedMax -= 360.0
 	}
 	return normalizedMin, normalizedMax
+}
+
+func DistanceKM(lat1, lon1, lat2, lon2 float64) float64 {
+	const earthRadiusKm = 6371.0
+	dLat := (lat2 - lat1) * (math.Pi / 180.0)
+	dLon := (lon2 - lon1) * (math.Pi / 180.0)
+	lat1Rad := lat1 * (math.Pi / 180.0)
+	lat2Rad := lat2 * (math.Pi / 180.0)
+	a := math.Sin(dLat/2)*math.Sin(dLat/2) + math.Sin(dLon/2)*math.Sin(dLon/2)*math.Cos(lat1Rad)*math.Cos(lat2Rad)
+	c := 2 * math.Atan2(math.Sqrt(a), math.Sqrt(1-a))
+	return earthRadiusKm * c
 }
