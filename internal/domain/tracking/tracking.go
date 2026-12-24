@@ -37,5 +37,5 @@ type UserPOI struct {
 }
 
 type UserTrackingService interface {
-	CheckUser(ctx context.Context, user *domain.User) ([]*UserTracking, error)
+	GetUserTrackings(ctx context.Context, user *domain.User) ([]*UserTracking, error)
 }

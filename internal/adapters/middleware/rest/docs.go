@@ -44,6 +44,74 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/v1/owntracks": {
+            "post": {
+                "description": "Validate and record OwnTracks tracking information",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "summary": "OwnTracks tracking",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "OwnTracks user (optional)",
+                        "name": "X-Limit-U",
+                        "in": "header"
+                    },
+                    {
+                        "type": "string",
+                        "description": "OwnTracks device id (optional)",
+                        "name": "X-Limit-D",
+                        "in": "header"
+                    },
+                    {
+                        "description": "OwnTracks JSON Payload",
+                        "name": "payload",
+                        "in": "body",
+                        "required": true,
+                        "schema": {}
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Empty JSON array []",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "object"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "server error",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid or missing authentication",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "405": {
+                        "description": "server error",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "server error",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/ping": {
             "get": {
                 "description": "Ping the server to check general health",
@@ -66,73 +134,6 @@ const docTemplate = `{
                     }
                 }
             }
-        },
-        "/api/v1/track": {
-            "post": {
-                "description": "Validate and records the posted location",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "summary": "Track location",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "OwnTracks user (optional)",
-                        "name": "X-Limit-U",
-                        "in": "header"
-                    },
-                    {
-                        "type": "string",
-                        "description": "OwnTracks device id (optional)",
-                        "name": "X-Limit-D",
-                        "in": "header"
-                    },
-                    {
-                        "description": "OwnTracks JSON Payload",
-                        "name": "payload",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/rest.TrackPayload"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Empty JSON a rray []",
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "type": "object"
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "Bad JSON or bad request",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    "401": {
-                        "description": "Invalid or missing authentication",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    "405": {
-                        "description": "Method Not Allowed"
-                    },
-                    "500": {
-                        "description": "server error",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                }
-            }
         }
     },
     "definitions": {
@@ -142,47 +143,6 @@ const docTemplate = `{
                 "version": {
                     "description": "The server version",
                     "type": "string"
-                }
-            }
-        },
-        "rest.TrackPayload": {
-            "type": "object",
-            "properties": {
-                "_type": {
-                    "type": "string"
-                },
-                "acc": {
-                    "type": "integer"
-                },
-                "alt": {
-                    "type": "integer"
-                },
-                "batt": {
-                    "type": "integer"
-                },
-                "inregions": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "lat": {
-                    "type": "number"
-                },
-                "lon": {
-                    "type": "number"
-                },
-                "t": {
-                    "type": "string"
-                },
-                "tid": {
-                    "type": "string"
-                },
-                "topic": {
-                    "type": "string"
-                },
-                "tst": {
-                    "type": "integer"
                 }
             }
         }

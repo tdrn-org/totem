@@ -23,9 +23,11 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"time"
 
 	"github.com/tdrn-org/go-httpserver"
 	"github.com/tdrn-org/totem/internal/adapters/middleware/rest/owntracks"
+	"github.com/tdrn-org/totem/internal/application"
 	"github.com/tdrn-org/totem/internal/buildinfo"
 )
 
@@ -33,6 +35,7 @@ type Runtime interface {
 	BaseURL() *url.URL
 	Logger() *slog.Logger
 	Ping(ctx context.Context) error
+	UserTracker() *application.UserTracker
 }
 
 //	@title			Totem Server REST API
@@ -115,15 +118,15 @@ type ServerInfo struct {
 //	@Accept			json
 //	@Produce		json
 //	@Success		200			{object}	ServerInfo
-//	@Failure		500			{string}	string			"server error"
-//	@Param			X-Limit-U	header		string			false	"OwnTracks user (optional)"
-//	@Param			X-Limit-D	header		string			false	"OwnTracks device id (optional)"
-//	@Param			payload		body		TrackPayload	true	"OwnTracks JSON Payload"
-//	@Success		200			{array}		object			"Empty JSON array []"
-//	@Failure		400			{string}	string			"server error"
-//	@Failure		401			{string}	string			"Invalid or missing authentication"
-//	@Failure		405			{string}	string			"server error"
-//	@Failure		500			{string}	string			"server error"
+//	@Failure		500			{string}	string	"server error"
+//	@Param			X-Limit-U	header		string	false	"OwnTracks user (optional)"
+//	@Param			X-Limit-D	header		string	false	"OwnTracks device id (optional)"
+//	@Param			payload		body		any		true	"OwnTracks JSON Payload"
+//	@Success		200			{array}		object	"Empty JSON array []"
+//	@Failure		400			{string}	string	"server error"
+//	@Failure		401			{string}	string	"Invalid or missing authentication"
+//	@Failure		405			{string}	string	"server error"
+//	@Failure		500			{string}	string	"server error"
 //	@Router			/api/v1/owntracks [post]
 func (api *API) OwntracksPost(w http.ResponseWriter, r *http.Request) {
 	user, password, ok := r.BasicAuth()
@@ -154,10 +157,16 @@ func (api *API) OwntracksPost(w http.ResponseWriter, r *http.Request) {
 }
 
 func (api *API) owntracksPostLocation(w http.ResponseWriter, r *http.Request, location *owntracks.Location, user, password string) {
-	api.runtime.Logger().Info("processing OwnTracks location message...", slog.Any("location", location), slog.String("user", user))
+	api.runtime.Logger().Info("processing OwnTracks location message...", slog.Any("message", location), slog.String("user", user))
 	err := location.Validate()
 	if err != nil {
 		api.sendError(w, r, http.StatusBadRequest, err)
+		return
+	}
+	timestamp := time.Unix(location.Tst, 0)
+	err = api.runtime.UserTracker().LogTracking(r.Context(), user, password, *location.Lat, *location.Lon, timestamp, location.Trigger == owntracks.TriggerUser)
+	if err != nil {
+		api.sendError(w, r, http.StatusInternalServerError, err)
 		return
 	}
 	api.sendApplicationJSONResponse(w, r, http.StatusOK, []any{})

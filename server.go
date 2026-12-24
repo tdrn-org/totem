@@ -52,6 +52,7 @@ type Server struct {
 	notificationService *notification.Service
 	services            map[string]integration.Service
 	presenceTracker     *application.PresenceTracker
+	userTracker         *application.UserTracker
 	jobTicker           *jobticker.SequentialQueue
 	logger              *slog.Logger
 }
@@ -244,6 +245,7 @@ func (s *Server) closeIntegrations() error {
 
 func (s *Server) startApplications(_ context.Context, _ *config.Config) error {
 	s.presenceTracker = application.NewPresenceTracker(s.runtime())
+	s.userTracker = application.NewUserTracker(s.runtime())
 	return nil
 }
 
@@ -313,6 +315,10 @@ func (runtime *serverRuntime) Services() map[string]integration.Service {
 
 func (runtime *serverRuntime) PresenceTracker() *application.PresenceTracker {
 	return runtime.server.presenceTracker
+}
+
+func (runtime *serverRuntime) UserTracker() *application.UserTracker {
+	return runtime.server.userTracker
 }
 
 func (runtime *serverRuntime) Ping(ctx context.Context) error {
