@@ -34,21 +34,21 @@ func NewPulseScheduler(host Host) *PulseScheduler {
 	}
 }
 
-func (t *PulseScheduler) RunPulses(ctx context.Context, last, now time.Time) error {
-	t.logger.Info("running pulses...")
-	pulses, err := t.host.DataStore().ListPulses(ctx)
+func (s *PulseScheduler) RunPulses(ctx context.Context, last, now time.Time) error {
+	s.logger.Info("running pulses...")
+	pulses, err := s.host.DataStore().ListPulses(ctx)
 	if err != nil {
-		t.logger.Warn("failed to list Pulses", slog.Any("err", err))
+		s.logger.Warn("failed to list Pulses", slog.Any("err", err))
 		return err
 	}
 	for _, pulse := range pulses {
 		if pulse.ScheduledAt.Before(now) {
-			err := t.host.DataStore().DeletePulse(ctx, pulse.ID)
+			err := s.host.DataStore().DeletePulse(ctx, pulse.ID)
 			if err != nil {
-				t.logger.Warn("failed to delete Pulse", slog.Any("err", err))
+				s.logger.Warn("failed to delete Pulse", slog.Any("err", err))
 				continue
 			}
-			t.host.NotificationService().PostPulse(ctx, pulse)
+			s.host.NotificationService().PostPulse(ctx, pulse)
 		}
 	}
 	return nil
