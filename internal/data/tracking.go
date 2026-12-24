@@ -38,7 +38,7 @@ func (s *Store) LogTracking(ctx context.Context, login, password string, lat, lo
 	if user == nil || user.Tracking == nil || user.Tracking.Password != password {
 		return fmt.Errorf("failed to verify tracking access for user: %q", login)
 	}
-	_, err = model.LogTracking(txCtx, tx, login, lat, lon, poi, timestamp)
+	_, err = model.LogTracking(txCtx, tx, user.ID, lat, lon, poi, timestamp)
 	if err != nil {
 		return err
 	}

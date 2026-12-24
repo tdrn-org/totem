@@ -34,7 +34,7 @@ func NewUserTracker(host Host) *UserTracker {
 	}
 }
 
-func (t *UserTracker) LogTracking(ctx context.Context, userID, password string, lat, lon float64, timestamp time.Time, poi bool) error {
-	err := t.host.DataStore().LogTracking(ctx, userID, password, lat, lon, "", timestamp)
+func (t *UserTracker) LogTracking(ctx context.Context, login, password string, lat, lon float64, timestamp time.Time, poi bool) error {
+	err := t.host.DataStore().LogTracking(ctx, login, password, lat, lon, "", timestamp)
 	return err
 }
