@@ -24,21 +24,21 @@ import (
 	"github.com/tdrn-org/totem/internal/data/model"
 )
 
-func (s *Store) LogTracking(ctx context.Context, userID, password string, lat, lon float64, poi string, timestamp time.Time) error {
+func (s *Store) LogTracking(ctx context.Context, login, password string, lat, lon float64, poi string, timestamp time.Time) error {
 	txCtx, tx, err := s.driver.BeginTx(ctx)
 	if err != nil {
 		return err
 	}
 	defer tx.RollbackUncommitedTx(txCtx)
 
-	user, err := model.SelectUserByID(txCtx, tx, userID)
+	user, err := model.SelectUserByName(txCtx, tx, login)
 	if err != nil {
 		return err
 	}
 	if user == nil || user.Tracking == nil || user.Tracking.Password != password {
-		return fmt.Errorf("failed to verify tracking access for user: %q", userID)
+		return fmt.Errorf("failed to verify tracking access for user: %q", login)
 	}
-	_, err = model.LogTracking(txCtx, tx, userID, lat, lon, poi, timestamp)
+	_, err = model.LogTracking(txCtx, tx, login, lat, lon, poi, timestamp)
 	if err != nil {
 		return err
 	}

@@ -53,8 +53,13 @@ func TestUser(t *testing.T) {
 		user2 := users[0]
 		require.Equal(t, user1, user2)
 
-		// Select user
+		// Select user (by ID)
 		user2, err = model.SelectUserByID(ctx, tx, user1.ID)
+		require.NoError(t, err)
+		require.Equal(t, user1, user2)
+
+		// Select user (by name)
+		user2, err = model.SelectUserByName(ctx, tx, user1.Name)
 		require.NoError(t, err)
 		require.Equal(t, user1, user2)
 

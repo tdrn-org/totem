@@ -195,17 +195,50 @@ func (u *User) RemoveTracking(ctx context.Context, tx *database.Tx) error {
 	return tx.ExecTx(ctx, deleteUserTrackingSQL, u.ID)
 }
 
-//go:embed user.select.sql
+//go:embed user.select_by_id.sql
 var selectUserByIDSQL string
 
-// SelectUsers load all stored users.
+// SelectUserByID loads an user by it's ID.
 func SelectUserByID(ctx context.Context, tx *database.Tx, userID string) (*User, error) {
 	userRow, err := tx.QueryRowTx(ctx, selectUserByIDSQL, userID)
 	if err != nil {
 		return nil, err
 	}
-	user := &User{}
-	err = database.ScanRow(userRow, user, "id", "name", "default_location_id")
+	user := &User{
+		ID: userID,
+	}
+	err = database.ScanRow(userRow, user, "name", "default_location_id")
+	if database.NoRows(err) {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	userDevices, err := user.selectUserDevices(ctx, tx)
+	if err != nil {
+		return nil, err
+	}
+	userTracking, err := user.selectUserTracking(ctx, tx)
+	if err != nil {
+		return nil, err
+	}
+	user.Devices = userDevices
+	user.Tracking = userTracking
+	return user, nil
+}
+
+//go:embed user.select_by_name.sql
+var selectUserByNameSQL string
+
+// SelectUserByName loads an user by it's name.
+func SelectUserByName(ctx context.Context, tx *database.Tx, name string) (*User, error) {
+	userRow, err := tx.QueryRowTx(ctx, selectUserByNameSQL, name)
+	if err != nil {
+		return nil, err
+	}
+	user := &User{
+		Name: name,
+	}
+	err = database.ScanRow(userRow, user, "id", "default_location_id")
 	if database.NoRows(err) {
 		return nil, nil
 	} else if err != nil {
