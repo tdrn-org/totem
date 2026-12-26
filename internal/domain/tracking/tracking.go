@@ -23,10 +23,43 @@ import (
 	"github.com/tdrn-org/totem/internal/domain"
 )
 
-type UserTracking struct {
+type Event string
+
+const (
+	EventNone  Event = ""
+	EventEnter Event = "enter"
+	EventLeave Event = "leave"
+)
+
+type UserLog struct {
 	domain.Coordinates
-	Timestamp time.Time
 	POI       string
+	Event     Event
+	Timestamp time.Time
+}
+
+func (l *UserLog) Update(previousLog *UserLog) bool {
+	if l.POI != "" {
+		if previousLog == nil || previousLog.POI != l.POI {
+			// POI has changed
+			l.Event = EventEnter
+			return true
+		} else {
+			// POI unchanged
+			return false
+		}
+	} else {
+		if previousLog != nil && previousLog.POI != "" {
+			// POI has been left
+			l.POI = previousLog.POI
+			l.Event = EventLeave
+			return true
+		} else {
+			// Non-POI update
+			l.Event = EventNone
+			return true
+		}
+	}
 }
 
 type UserPOI struct {
@@ -37,5 +70,5 @@ type UserPOI struct {
 }
 
 type UserTrackingService interface {
-	GetUserTrackings(ctx context.Context, user *domain.User) ([]*UserTracking, error)
+	GetUserLogs(ctx context.Context, user *domain.User) ([]*UserLog, error)
 }

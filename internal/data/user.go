@@ -43,9 +43,30 @@ func (s *Store) GetUser(ctx context.Context, userID string) (*domain.User, error
 		return nil, err
 	}
 
-	if storeUser == nil {
-		return nil, nil
+	user, err := s.model2User(storeUser)
+	if err != nil {
+		return nil, err
 	}
+	return user, nil
+}
+
+func (s *Store) GetUserByTrackingLogin(ctx context.Context, login string) (*domain.User, error) {
+	txCtx, tx, err := s.driver.BeginTx(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer tx.RollbackUncommitedTx(txCtx)
+
+	storeUser, err := model.SelectUserByTrackingLogin(txCtx, tx, login)
+	if err != nil {
+		return nil, err
+	}
+
+	err = tx.CommitTx(txCtx)
+	if err != nil {
+		return nil, err
+	}
+
 	user, err := s.model2User(storeUser)
 	if err != nil {
 		return nil, err
@@ -171,6 +192,9 @@ func (s *Store) DeleteUser(ctx context.Context, user *domain.User) error {
 }
 
 func (s *Store) model2User(storeUser *model.User) (*domain.User, error) {
+	if storeUser == nil {
+		return nil, nil
+	}
 	user := &domain.User{
 		ID:              storeUser.ID,
 		Name:            storeUser.Name,

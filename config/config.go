@@ -20,14 +20,17 @@ import (
 	_ "embed"
 
 	"github.com/tdrn-org/go-config-toml"
+	databaseconfig "github.com/tdrn-org/go-database/config"
+	httpserverconfig "github.com/tdrn-org/go-httpserver/config"
+	logconfig "github.com/tdrn-org/go-log/config"
 )
 
 type Config struct {
-	Logging   LoggingConfig    `toml:"logging"`
-	Server    ServerConfig     `toml:"server"`
-	Store     StoreConfig      `toml:"store"`
-	Notify    NotifyConfig     `toml:"notify"`
-	Locations []LocationConfig `toml:"location"`
+	Logging   logconfig.LoggingConfig       `toml:"logging"`
+	Server    httpserverconfig.ServerConfig `toml:"server"`
+	Store     databaseconfig.DriverConfig   `toml:"store"`
+	Notify    NotifyConfig                  `toml:"notify"`
+	Locations []LocationConfig              `toml:"location"`
 	Services  struct {
 		FritzboxServices  []FritzboxConfig  `toml:"fritzbox"`
 		HuebridgeServices []HuebridgeConfig `toml:"huebridge"`

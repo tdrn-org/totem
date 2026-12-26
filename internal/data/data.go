@@ -52,3 +52,7 @@ func (s *Store) Ping(ctx context.Context) error {
 func (s *Store) Close() error {
 	return s.driver.Close()
 }
+
+func (s *Store) Atomic(ctx context.Context, atomics ...database.AtomicFunc) error {
+	return database.Atomic(ctx, s.driver, atomics...)
+}

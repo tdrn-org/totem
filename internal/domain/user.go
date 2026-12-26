@@ -16,7 +16,15 @@
 
 package domain
 
-import "net"
+import (
+	"crypto/subtle"
+	"errors"
+	"net"
+)
+
+var ErrInvalidUserOrLogin error = errors.New("invalid user or login")
+var ErrTrackingDisabled error = errors.New("user tracking disabled")
+var ErrInvalidTrackingPassword error = errors.New("invalid tracking password")
 
 type User struct {
 	ID              string
@@ -28,6 +36,19 @@ type User struct {
 
 func (u *User) Equal(other *User) bool {
 	return u.ID == other.ID
+}
+
+func (u *User) CheckTrackingPassword(password string) error {
+	if u == nil {
+		return ErrInvalidUserOrLogin
+	}
+	if u.Tracking == nil {
+		return ErrTrackingDisabled
+	}
+	if subtle.ConstantTimeCompare([]byte(u.Tracking.Password), []byte(password)) != 1 {
+		return ErrInvalidTrackingPassword
+	}
+	return nil
 }
 
 type UserDevice struct {

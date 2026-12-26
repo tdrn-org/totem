@@ -28,6 +28,7 @@ type = "memory"
 
 [store.sqlite]
 file = "./totem.db"
+mode = "rwc"
 
 [notify]
 mattermost_url = ""

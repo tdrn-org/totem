@@ -16,9 +16,10 @@ CREATE TABLE tracking_log(
     user_id TEXT NOT NULL,
     lat REAL NOT NULL,
     lon REAL NOT NULL,
-    poi TEXT,
+    poi TEXT NOT NULL,
+    event TEXT NOT NULL,
     timestamp INTEGER NOT NULL,
-    PRIMARY KEY(user_id,timestamp),
+    PRIMARY KEY(user_id,poi,event,timestamp),
     FOREIGN KEY(user_id) REFERENCES user(id)
 );
 CREATE TABLE tracking_poi(

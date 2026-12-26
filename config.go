@@ -21,11 +21,6 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/rs/cors"
-	"github.com/tdrn-org/go-conf/service/loglevel"
-	"github.com/tdrn-org/go-httpserver"
-	"github.com/tdrn-org/go-httpserver/certificate"
-	"github.com/tdrn-org/go-log"
 	"github.com/tdrn-org/totem/config"
 	"github.com/tdrn-org/totem/internal/adapters/integration"
 	"github.com/tdrn-org/totem/internal/adapters/integration/fritzbox"
@@ -34,74 +29,6 @@ import (
 	"github.com/tdrn-org/totem/internal/adapters/integration/openmeteo"
 	"github.com/tdrn-org/totem/internal/domain"
 )
-
-func applyLoggingConfig(cfg *config.LoggingConfig) {
-	logConfig := &log.Config{
-		Level:          cfg.Level.String(),
-		AddSource:      false,
-		Target:         log.Target(cfg.Target),
-		Color:          log.Color(cfg.Color),
-		FileName:       cfg.FileName,
-		FileSizeLimit:  cfg.FileSizeLimit,
-		SyslogNetwork:  cfg.SyslogNetwork,
-		SyslogAddress:  cfg.SyslogAddress,
-		SyslogEncoding: cfg.SyslogEncoding,
-		SyslogFacility: cfg.SyslogFacility,
-	}
-	logger, _ := logConfig.GetLogger(loglevel.LevelVar())
-	slog.SetDefault(logger)
-}
-
-func httpServerOptions(cfg *config.ServerConfig) []httpserver.OptionSetter {
-	httpServerOptions := make([]httpserver.OptionSetter, 0)
-	// TLS
-	if cfg.Protocol == config.ServerProtocolHttps {
-		certificateProvider := &certificate.FileCertificateProvider{
-			CertFile: cfg.CertFile,
-			KeyFile:  cfg.KeyFile,
-		}
-		httpServerOptions = append(httpServerOptions, httpserver.WithCertificateProvider(certificateProvider))
-	}
-	// Proxy configuration
-	if len(cfg.TrustedProxies) > 0 {
-		httpServerOptions = append(httpServerOptions, httpserver.WithTrustedProxyPolicy(httpserver.AllowNetworks("trusted proxies", cfg.TrustedProxies.Prefixes())))
-	}
-	if len(cfg.TrustedHeaders) > 0 {
-		httpServerOptions = append(httpServerOptions, httpserver.WithTrustedHeaders(cfg.TrustedHeaders...))
-	}
-	// CORS
-	if len(cfg.AllowedOrigins) > 0 {
-		corsOptions := &cors.Options{
-			AllowedOrigins: cfg.AllowedOrigins,
-		}
-		httpServerOptions = append(httpServerOptions, httpserver.WithCorsOptions(corsOptions))
-	}
-	// Access log
-	var accessLogConfig *log.Config
-	switch cfg.AccessLog {
-	case "stdout":
-		accessLogConfig = &log.Config{
-			Target: log.TargetStdout,
-		}
-	case "stderr":
-		accessLogConfig = &log.Config{
-			Target: log.TargetStderr,
-		}
-	case "":
-		// disable Access log
-	default:
-		accessLogConfig = &log.Config{
-			Target:        log.TargetFileText,
-			FileName:      cfg.AccessLog,
-			FileSizeLimit: cfg.AccessLogSizeLimit,
-		}
-	}
-	if accessLogConfig != nil {
-		accessLogLogger := slog.New(log.NewRawHandler(accessLogConfig.GetWriter()))
-		httpServerOptions = append(httpServerOptions, httpserver.WithAccessLog(accessLogLogger))
-	}
-	return httpServerOptions
-}
 
 func (s *Server) registerService(service integration.Service) {
 	serviceID := service.ID()

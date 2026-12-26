@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"github.com/tdrn-org/go-database"
+	"github.com/tdrn-org/totem/internal/domain/tracking"
 )
 
 type TrackingLog struct {
@@ -29,38 +30,57 @@ type TrackingLog struct {
 	Lat       float64 `db:"lat"`
 	Lon       float64 `db:"lon"`
 	POI       string  `db:"poi"`
+	Event     string  `db:"event"`
 	Timestamp int64   `db:"timestamp"`
 }
 
-//go:embed tracking_log.delete_by_ts_or_poi.sql
-var deleteTrackingLogByTSorPOISQL string
+//go:embed tracking_log.delete_by_poi_event.sql
+var deleteTrackingLogByPOIAndEventSQL string
 
 //go:embed tracking_log.insert.sql
 var insertTrackingLogSQL string
 
-func LogTracking(ctx context.Context, tx *database.Tx, userID string, lat, lon float64, poi string, timestamp time.Time) (*TrackingLog, error) {
-	err := tx.ExecTx(ctx, deleteTrackingLogByTSorPOISQL, userID, database.Time2DB(time.Now().Add(-24*time.Hour)), poi)
-	if err != nil {
-		return nil, err
-	}
-	log := &TrackingLog{
+func UpsertTrackingLog(ctx context.Context, tx *database.Tx, userID string, log *tracking.UserLog) (*TrackingLog, error) {
+	l := &TrackingLog{
 		UserID:    userID,
-		Lat:       lat,
-		Lon:       lon,
-		POI:       poi,
-		Timestamp: database.Time2DB(timestamp),
+		Lat:       log.Latitude,
+		Lon:       log.Longitude,
+		POI:       log.POI,
+		Event:     string(log.Event),
+		Timestamp: database.Time2DB(log.Timestamp),
 	}
-	err = tx.ExecTx(ctx, insertTrackingLogSQL, log.UserID, log.Lat, log.Lon, log.POI, log.Timestamp)
+	err := tx.ExecTx(ctx, deleteTrackingLogByPOIAndEventSQL, l.UserID, l.POI, l.Event)
 	if err != nil {
 		return nil, err
 	}
-	return log, nil
+	err = tx.ExecTx(ctx, insertTrackingLogSQL, l.UserID, l.Lat, l.Lon, l.POI, l.Event, l.Timestamp)
+	if err != nil {
+		return nil, err
+	}
+	return l, nil
 }
 
 //go:embed tracking_log.select.sql
 var selectTrackingLogsSQL string
 
-func SelectTrackingLogs(ctx context.Context, tx *database.Tx, userID string) ([]*TrackingLog, error) {
+func SelectCurrentTrackingLog(ctx context.Context, tx *database.Tx, userID string) (*TrackingLog, error) {
+	row, err := tx.QueryRowTx(ctx, selectTrackingLogsSQL, userID)
+	if err != nil {
+		return nil, err
+	}
+	log := &TrackingLog{
+		UserID: userID,
+	}
+	err = database.ScanRow(row, log, "lat", "lon", "poi", "event", "timestamp")
+	if database.NoRows(err) {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return log, nil
+}
+
+func SelectRecentTrackingLogs(ctx context.Context, tx *database.Tx, userID string) ([]*TrackingLog, error) {
 	rows, err := tx.QueryTx(ctx, selectTrackingLogsSQL, userID)
 	if err != nil {
 		return nil, err
@@ -78,6 +98,13 @@ func SelectTrackingLogs(ctx context.Context, tx *database.Tx, userID string) ([]
 		logs = append(logs, log)
 	}
 	return logs, nil
+}
+
+//go:embed tracking_log.delete_by_timestamp.sql
+var deleteTrackingLogByTimestampSQL string
+
+func DeleteTrackingLogsByTimestamp(ctx context.Context, tx *database.Tx, userID string, timestamp time.Time) error {
+	return tx.ExecTx(ctx, deleteTrackingLogByTimestampSQL, userID, database.Time2DB(timestamp))
 }
 
 //go:embed tracking_log.delete.sql

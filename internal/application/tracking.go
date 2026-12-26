@@ -20,6 +20,9 @@ import (
 	"context"
 	"log/slog"
 	"time"
+
+	"github.com/tdrn-org/go-database"
+	"github.com/tdrn-org/totem/internal/domain/tracking"
 )
 
 type UserTracker struct {
@@ -35,15 +38,37 @@ func NewUserTracker(host Host) *UserTracker {
 }
 
 func (t *UserTracker) LogTracking(ctx context.Context, login, password string, lat, lon float64, timestamp time.Time, poi bool) error {
-	matchingPOI, err := t.host.DataStore().MatchPOI(ctx, login, lat, lon)
-	if err != nil {
-		return err
-	}
-	poiName := ""
-	if matchingPOI != nil {
-		poiName = matchingPOI.Name
-	}
-	err = t.host.DataStore().LogTracking(ctx, login, password, lat, lon, poiName, timestamp)
+	err := t.host.DataStore().Atomic(ctx, func(ctx context.Context, tx *database.Tx) error {
+		user, err := t.host.DataStore().GetUserByTrackingLogin(ctx, login)
+		if err != nil {
+			return err
+		}
+		err = user.CheckTrackingPassword(password)
+		if err != nil {
+			return err
+		}
+		log := &tracking.UserLog{
+			Latitude:  lat,
+			Longitude: lon,
+			Timestamp: timestamp,
+		}
+		matchingPOI, err := t.host.DataStore().MatchPOI(ctx, login, lat, lon)
+		if err != nil {
+			return err
+		}
+		if matchingPOI != nil {
+			log.POI = matchingPOI.Name
+		}
+		currentLog, err := t.host.DataStore().GetCurrentTrackingLog(ctx, user)
+		if err != nil {
+			return err
+		}
+		updated := log.Update(currentLog)
+		if !updated {
+			return nil
+		}
+		return t.host.DataStore().LogTracking(ctx, user, log)
+	})
 	if err != nil {
 		return err
 	}

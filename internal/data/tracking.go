@@ -18,11 +18,12 @@ package data
 
 import (
 	"context"
-	"fmt"
 	"time"
 
+	"github.com/tdrn-org/go-database"
 	"github.com/tdrn-org/totem/internal/coords"
 	"github.com/tdrn-org/totem/internal/data/model"
+	"github.com/tdrn-org/totem/internal/domain"
 	"github.com/tdrn-org/totem/internal/domain/tracking"
 )
 
@@ -65,24 +66,85 @@ func (s *Store) model2UserPOI(storePOI *model.TrackingPOI, lat, lon float64) *tr
 	}
 }
 
-func (s *Store) LogTracking(ctx context.Context, login, password string, lat, lon float64, poi string, timestamp time.Time) error {
+func (s *Store) LogTracking(ctx context.Context, user *domain.User, log *tracking.UserLog) error {
 	txCtx, tx, err := s.driver.BeginTx(ctx)
 	if err != nil {
 		return err
 	}
 	defer tx.RollbackUncommitedTx(txCtx)
 
-	user, err := model.SelectUserByTrackingLogin(txCtx, tx, login)
+	err = model.DeleteTrackingLogsByTimestamp(txCtx, tx, user.ID, time.Now().Add(-24*time.Hour))
 	if err != nil {
 		return err
 	}
-	if user == nil || user.Tracking == nil || user.Tracking.Password != password {
-		return fmt.Errorf("failed to verify tracking access for user: %q", login)
-	}
-	_, err = model.LogTracking(txCtx, tx, user.ID, lat, lon, poi, timestamp)
+	_, err = model.UpsertTrackingLog(txCtx, tx, user.ID, log)
 	if err != nil {
 		return err
 	}
 
 	return tx.CommitTx(txCtx)
+}
+
+func (s *Store) GetCurrentTrackingLog(ctx context.Context, user *domain.User) (*tracking.UserLog, error) {
+	txCtx, tx, err := s.driver.BeginTx(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer tx.RollbackUncommitedTx(txCtx)
+
+	storeLog, err := model.SelectCurrentTrackingLog(txCtx, tx, user.ID)
+	if err != nil {
+		return nil, err
+	}
+
+	err = tx.CommitTx(txCtx)
+	if err != nil {
+		return nil, err
+	}
+
+	return s.model2UserLog(storeLog), nil
+}
+
+func (s *Store) model2UserLog(storeLog *model.TrackingLog) *tracking.UserLog {
+	if storeLog == nil {
+		return nil
+	}
+	return &tracking.UserLog{
+		Latitude:  storeLog.Lat,
+		Longitude: storeLog.Lon,
+		POI:       storeLog.POI,
+		Event:     tracking.Event(storeLog.Event),
+		Timestamp: database.DB2Time(storeLog.Timestamp),
+	}
+}
+
+func (s *Store) GetRecentTrackingLogs(ctx context.Context, user *domain.User) ([]*tracking.UserLog, error) {
+	txCtx, tx, err := s.driver.BeginTx(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer tx.RollbackUncommitedTx(txCtx)
+
+	storeLogs, err := model.SelectRecentTrackingLogs(txCtx, tx, user.ID)
+	if err != nil {
+		return nil, err
+	}
+
+	err = tx.CommitTx(txCtx)
+	if err != nil {
+		return nil, err
+	}
+
+	return s.model2UserLogs(storeLogs), nil
+}
+
+func (s *Store) model2UserLogs(storeLogs []*model.TrackingLog) []*tracking.UserLog {
+	if len(storeLogs) == 0 {
+		return nil
+	}
+	logs := make([]*tracking.UserLog, 0, len(storeLogs))
+	for _, storeLog := range storeLogs {
+		logs = append(logs, s.model2UserLog(storeLog))
+	}
+	return logs
 }

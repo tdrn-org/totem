@@ -30,6 +30,7 @@ import (
 	"github.com/alecthomas/kong"
 	"github.com/tdrn-org/go-diff"
 	"github.com/tdrn-org/go-log"
+	logconfig "github.com/tdrn-org/go-log/config"
 	"github.com/tdrn-org/totem/config"
 	"github.com/tdrn-org/totem/internal/buildinfo"
 )
@@ -78,7 +79,7 @@ func (cmd *runCmd) Run(ctx context.Context, args *cmdLine) error {
 		return err
 	}
 	applyGlobalArgs(config, args)
-	applyLoggingConfig(&config.Logging)
+	config.Logging.Apply()
 	server, err := StartServer(ctx, config)
 	if err != nil {
 		return err
@@ -172,7 +173,7 @@ func (cmd *notifyCmd) Run(ctx context.Context, args *cmdLine) error {
 		return err
 	}
 	applyGlobalArgs(config, args)
-	applyLoggingConfig(&config.Logging)
+	config.Logging.Apply()
 	return Notify(ctx, config, cmd.Message)
 }
 
@@ -189,12 +190,12 @@ func loadConfig(path string) (*config.Config, error) {
 
 func applyGlobalArgs(c *config.Config, args *cmdLine) {
 	if args.Debug {
-		c.Logging.Level = config.LogLevel(slog.LevelDebug)
+		c.Logging.Level = logconfig.LogLevel(slog.LevelDebug)
 	} else if args.Verbose {
-		c.Logging.Level = config.LogLevel(slog.LevelInfo)
+		c.Logging.Level = logconfig.LogLevel(slog.LevelInfo)
 	} else if args.Quiet {
-		c.Logging.Level = config.LogLevel(slog.LevelWarn)
+		c.Logging.Level = logconfig.LogLevel(slog.LevelWarn)
 	} else if args.Silent {
-		c.Logging.Level = config.LogLevel(slog.LevelError)
+		c.Logging.Level = logconfig.LogLevel(slog.LevelError)
 	}
 }

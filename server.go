@@ -26,6 +26,7 @@ import (
 	"time"
 
 	"github.com/tdrn-org/go-database"
+	databaseconfig "github.com/tdrn-org/go-database/config"
 	"github.com/tdrn-org/go-database/memory"
 	"github.com/tdrn-org/go-database/sqlite"
 	"github.com/tdrn-org/go-httpserver"
@@ -144,22 +145,14 @@ func (s *Server) Ping(ctx context.Context) error {
 
 func (s *Server) startStore(ctx context.Context, cfg *config.Config) error {
 	s.logger.Info("starting data store...", slog.String("type", string(cfg.Store.DatabaseType)))
-	var databaseConfig database.Config
-	switch cfg.Store.DatabaseType {
-	case config.DatabaseType(memory.Type):
-		databaseConfig = memory.NewConfig(model.SqliteSchemaScriptOption)
-	case config.DatabaseType(sqlite.Type):
-		databaseConfig = sqlite.NewConfig(cfg.Store.SQLiteConfig.File, sqlite.ModeRWC, model.SqliteSchemaScriptOption)
-	default:
-		return fmt.Errorf("unrecognized store type %q", cfg.Store.DatabaseType)
+	databaseOptions := &databaseconfig.DriverOptions{
+		Drivers: []database.Type{memory.Type, sqlite.Type},
+		Memory:  []sqlite.ConfigSetter{model.SqliteSchemaScriptOption},
+		SQLite:  []sqlite.ConfigSetter{model.SqliteSchemaScriptOption},
 	}
-	driver, err := database.Open(databaseConfig)
+	driver, databaseConfig, err := databaseOptions.NewDriver(ctx, &cfg.Store)
 	if err != nil {
 		return err
-	}
-	_, _, err = driver.UpdateSchema(ctx)
-	if err != nil {
-		return errors.Join(err, driver.Close())
 	}
 	s.dataStore = data.NewStore(s.runtime(), driver, databaseConfig.RedactedDSN())
 	return nil
@@ -175,7 +168,7 @@ func (s *Server) closeStore() error {
 
 func (s *Server) startHttpServer(ctx context.Context, cfg *config.Config) error {
 	s.logger.Info("starting HTTP server...", slog.String("address", cfg.Server.Address))
-	httpServerOptions := httpServerOptions(&cfg.Server)
+	httpServerOptions := cfg.Server.HttpServerOptions()
 	httpServer, err := httpserver.Listen(ctx, "tcp", cfg.Server.Address, httpServerOptions...)
 	if err != nil {
 		return err

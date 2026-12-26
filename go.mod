@@ -6,22 +6,21 @@ require (
 	github.com/alecthomas/kong v1.17.0
 	github.com/mattermost/mattermost/server/public v0.6.1
 	github.com/modelcontextprotocol/go-sdk v1.9.1
-	github.com/rs/cors v1.11.1
 	github.com/sj14/jellyfin-go v0.5.0
 	github.com/stretchr/testify v1.12.1
 	github.com/swaggo/swag v1.16.6
-	github.com/tdrn-org/go-conf v0.0.11
 	github.com/tdrn-org/go-config-toml v0.1.2
-	github.com/tdrn-org/go-database v0.1.12
+	github.com/tdrn-org/go-database v0.1.14
 	github.com/tdrn-org/go-diff v0.1.7
-	github.com/tdrn-org/go-httpserver v0.1.7
+	github.com/tdrn-org/go-httpserver v0.1.8
 	github.com/tdrn-org/go-hue v1.3.0
 	github.com/tdrn-org/go-jobticker v0.0.9
-	github.com/tdrn-org/go-log v0.6.4
+	github.com/tdrn-org/go-log v0.6.5
 	github.com/tdrn-org/go-notify v0.1.3
 	github.com/tdrn-org/go-open-meteo v0.0.10
 	github.com/tdrn-org/go-tlsconf v0.0.15
 	github.com/tdrn-org/go-tr064 v0.4.1
+	golang.org/x/crypto v0.62.0
 )
 
 require (
@@ -61,6 +60,10 @@ require (
 	github.com/hashicorp/go-multierror v1.1.1 // indirect
 	github.com/hashicorp/go-plugin v1.8.0 // indirect
 	github.com/hashicorp/yamux v0.1.2 // indirect
+	github.com/jackc/pgpassfile v1.0.0 // indirect
+	github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect
+	github.com/jackc/pgx/v5 v5.14.0 // indirect
+	github.com/jackc/puddle/v2 v2.2.4 // indirect
 	github.com/mattermost/go-i18n v1.11.1-0.20211013152124-5c415071e404 // indirect
 	github.com/mattermost/ldap v0.0.0-20231116144001-0f480c025956 // indirect
 	github.com/mattermost/logr/v2 v2.0.26 // indirect
@@ -76,9 +79,12 @@ require (
 	github.com/philhofer/fwd v1.2.1 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
 	github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec // indirect
+	github.com/rogpeppe/go-internal v1.16.0 // indirect
+	github.com/rs/cors v1.11.1 // indirect
 	github.com/russross/blackfriday/v2 v2.1.0 // indirect
 	github.com/segmentio/asm v1.2.1 // indirect
 	github.com/segmentio/encoding v0.5.4 // indirect
+	github.com/tdrn-org/go-conf v0.0.11 // indirect
 	github.com/tdrn-org/go-trace v0.0.2 // indirect
 	github.com/tinylib/msgp v1.6.5 // indirect
 	github.com/urfave/cli/v2 v2.27.7 // indirect
@@ -97,7 +103,6 @@ require (
 	go.opentelemetry.io/otel/trace v1.48.0 // indirect
 	go.yaml.in/yaml/v2 v2.4.5 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
-	golang.org/x/crypto v0.62.0 // indirect
 	golang.org/x/mod v0.44.0 // indirect
 	golang.org/x/net v0.65.0 // indirect
 	golang.org/x/oauth2 v0.38.0 // indirect
@@ -106,13 +111,13 @@ require (
 	golang.org/x/text v0.45.0 // indirect
 	golang.org/x/time v0.16.0 // indirect
 	golang.org/x/tools v0.54.0 // indirect
+	google.golang.org/genproto/googleapis/api v0.0.0-20261214173527-5f09e1c32006 // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20261214173527-5f09e1c32006 // indirect
 	google.golang.org/grpc v1.86.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
-	gopkg.in/natefinch/lumberjack.v2 v2.2.1 // indirect
 	gopkg.in/validator.v2 v2.0.1 // indirect
 	gopkg.in/yaml.v2 v2.4.0 // indirect
-	modernc.org/libc v1.83.3 // indirect
+	modernc.org/libc v1.83.5 // indirect
 	modernc.org/mathutil v1.7.1 // indirect
 	modernc.org/memory v1.13.2 // indirect
 	modernc.org/sqlite v1.64.0 // indirect

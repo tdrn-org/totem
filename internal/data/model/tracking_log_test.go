@@ -24,6 +24,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/tdrn-org/go-database"
 	"github.com/tdrn-org/totem/internal/data/model"
+	"github.com/tdrn-org/totem/internal/domain/tracking"
 )
 
 func TestTrackingLog(t *testing.T) {
@@ -37,15 +38,50 @@ func TestTrackingLog(t *testing.T) {
 
 		// Add logs
 		now := time.Now()
-		log1, err := model.LogTracking(ctx, tx, user1.ID, 1.0, 2.0, "poi1", now.Add(-25*time.Hour))
+		log1, err := model.UpsertTrackingLog(ctx, tx, user1.ID, &tracking.UserLog{
+			Latitude:  1.0,
+			Longitude: 2.0,
+			POI:       "poi1",
+			Event:     tracking.EventLeave,
+			Timestamp: now.Add(-25 * time.Hour),
+		})
 		require.NoError(t, err)
-		log2, err := model.LogTracking(ctx, tx, user1.ID, 2.0, 3.0, "", now.Add(-1*time.Hour))
+		log2, err := model.UpsertTrackingLog(ctx, tx, user1.ID, &tracking.UserLog{
+			Latitude:  2.0,
+			Longitude: 3.0,
+			POI:       "",
+			Event:     tracking.EventNone,
+			Timestamp: now.Add(-1 * time.Hour),
+		})
 		require.NoError(t, err)
-		log3, err := model.LogTracking(ctx, tx, user1.ID, 3.0, 2.0, "poi2", now)
+		log3, err := model.UpsertTrackingLog(ctx, tx, user1.ID, &tracking.UserLog{
+			Latitude:  3.0,
+			Longitude: 2.0,
+			POI:       "poi2",
+			Event:     tracking.EventEnter,
+			Timestamp: now,
+		})
 		require.NoError(t, err)
 
-		// Select logs (2)
-		logs, err := model.SelectTrackingLogs(ctx, tx, log1.UserID)
+		// Select current log
+		log, err := model.SelectCurrentTrackingLog(ctx, tx, log1.UserID)
+		require.NoError(t, err)
+		require.Equal(t, log3, log)
+
+		// Select recent logs (3)
+		logs, err := model.SelectRecentTrackingLogs(ctx, tx, log1.UserID)
+		require.NoError(t, err)
+		require.Len(t, logs, 3)
+		require.Equal(t, log1, logs[2])
+		require.Equal(t, log2, logs[1])
+		require.Equal(t, log3, logs[0])
+
+		// Delete old logs
+		err = model.DeleteTrackingLogsByTimestamp(ctx, tx, log1.UserID, now.Add(-24*time.Hour))
+		require.NoError(t, err)
+
+		// Select recent logs (2)
+		logs, err = model.SelectRecentTrackingLogs(ctx, tx, log1.UserID)
 		require.NoError(t, err)
 		require.Len(t, logs, 2)
 		require.Equal(t, log2, logs[1])
@@ -55,8 +91,8 @@ func TestTrackingLog(t *testing.T) {
 		err = model.DeleteTrackingLogs(ctx, tx, log1.UserID)
 		require.NoError(t, err)
 
-		// Select logs (0)
-		logs, err = model.SelectTrackingLogs(ctx, tx, log1.UserID)
+		// Select recent logs (0)
+		logs, err = model.SelectRecentTrackingLogs(ctx, tx, log1.UserID)
 		require.NoError(t, err)
 		require.Empty(t, logs)
 	})

@@ -2,6 +2,7 @@ SELECT
     a.lat,
     a.lon,
     a.poi,
+    a.event,
     a.timestamp
 FROM
     tracking_log a
