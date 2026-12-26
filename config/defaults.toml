@@ -35,6 +35,9 @@ mattermost_url = ""
 mattermost_token = ""
 arrival_notification = ":robot_face: {{.Location}} :arrow_right::house: {{.User}} arrived"
 departure_notification = ":robot_face: {{.Location}} :house::arrow_right: {{.User}} has left"
+enter_poi_notification = ":robot_fact: {{.POI}} :arrow_right::round_pushpin: {{.User}} has left"
+leave_poi_notification = ":robot_fact: {{.POI}} :round_pushpin::arrow_right: {{.User}} has left"
+set_poi_notification = ":robot_fact: Define POI:round_pushpin: at {{.Lat}}x{{.Lon}}"
 pulse_notification = ":robot_face: [{{.Agent}}→{{.Agent}}]: Pulse message: {{.Message}}"
 
 [service.open_meteo]

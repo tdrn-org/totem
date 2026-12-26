@@ -67,11 +67,13 @@ func (t *UserTracker) LogTracking(ctx context.Context, login, password string, l
 		if !updated {
 			return nil
 		}
+		if log.Event != tracking.EventNone {
+			t.host.NotificationService().NotifyTrackingTransition(ctx, user, log)
+		}
 		return t.host.DataStore().LogTracking(ctx, user, log)
 	})
 	if err != nil {
 		return err
 	}
-	// TODO: Send notifications
 	return nil
 }

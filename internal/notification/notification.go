@@ -24,7 +24,9 @@ import (
 	"github.com/tdrn-org/go-notify/mattermost"
 	"github.com/tdrn-org/totem/config"
 	"github.com/tdrn-org/totem/internal/data"
+	"github.com/tdrn-org/totem/internal/domain"
 	"github.com/tdrn-org/totem/internal/domain/pulse"
+	"github.com/tdrn-org/totem/internal/domain/tracking"
 )
 
 type Runtime interface {
@@ -52,7 +54,7 @@ func NewService(runtime Runtime, cfg *config.NotifyConfig) (*Service, error) {
 	return service, nil
 }
 
-func (s *Service) NotifyTransition(ctx context.Context, log *data.UserPresenceLog) {
+func (s *Service) NotifyPresenceTransition(ctx context.Context, user *domain.User, log *data.UserPresenceLog) {
 	notification := s.cfg.DepartureNotification
 	if log.Active {
 		notification = s.cfg.ArrivalNotification
@@ -62,14 +64,36 @@ func (s *Service) NotifyTransition(ctx context.Context, log *data.UserPresenceLo
 		if !profile.Presence {
 			continue
 		}
-		params := &mattermostTransitionParams{
+		params := &mattermostPresenceTransitionParams{
 			Agent:    profile.Agent,
-			User:     log.User.Name,
+			User:     user.Name,
 			Location: log.Location.Name,
 		}
 		err := payload.Send(ctx, params)
 		if err != nil {
-			s.logger.Warn("failed to send transition notification", slog.Any("err", err))
+			s.logger.Warn("failed to send presence transition notification", slog.Any("err", err))
+		}
+	}
+}
+
+func (s *Service) NotifyTrackingTransition(ctx context.Context, user *domain.User, log *tracking.UserLog) {
+	notification := s.cfg.EnterPOINotification
+	if log.Event == tracking.EventLeave {
+		notification = s.cfg.LeavePOINotification
+	}
+	payload := s.mattermostPayloads.NewPayload(notification)
+	for _, profile := range s.cfg.Profiles {
+		if !profile.Presence {
+			continue
+		}
+		params := &mattermostTrackingTransitionParams{
+			Agent: profile.Agent,
+			User:  user.Name,
+			POI:   log.POI,
+		}
+		err := payload.Send(ctx, params)
+		if err != nil {
+			s.logger.Warn("failed to send tracking transition notification", slog.Any("err", err))
 		}
 	}
 }

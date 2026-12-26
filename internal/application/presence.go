@@ -81,7 +81,7 @@ func (t *PresenceTracker) trackLanService(ctx context.Context, serviceID string,
 					t.logger.Warn("failed to log user presence", slog.Any("err", err))
 				}
 				if logs.IsTransition(logged) {
-					t.host.NotificationService().NotifyTransition(ctx, logged)
+					t.host.NotificationService().NotifyPresenceTransition(ctx, user, logged)
 				}
 			}
 		}

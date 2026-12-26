@@ -32,17 +32,31 @@ type mattermostParams interface {
 	GetCooldown() time.Duration
 }
 
-type mattermostTransitionParams struct {
+type mattermostPresenceTransitionParams struct {
 	Agent    string
 	User     string
 	Location string
 }
 
-func (p *mattermostTransitionParams) GetAgent() string {
+func (p *mattermostPresenceTransitionParams) GetAgent() string {
 	return p.Agent
 }
 
-func (p *mattermostTransitionParams) GetCooldown() time.Duration {
+func (p *mattermostPresenceTransitionParams) GetCooldown() time.Duration {
+	return 0
+}
+
+type mattermostTrackingTransitionParams struct {
+	Agent string
+	User  string
+	POI   string
+}
+
+func (p *mattermostTrackingTransitionParams) GetAgent() string {
+	return p.Agent
+}
+
+func (p *mattermostTrackingTransitionParams) GetCooldown() time.Duration {
 	return 0
 }
 

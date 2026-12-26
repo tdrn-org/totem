@@ -26,6 +26,9 @@ type NotifyConfig struct {
 	MattermostToken       string                         `toml:"mattermost_token"`
 	ArrivalNotification   string                         `toml:"arrival_notification"`
 	DepartureNotification string                         `toml:"departure_notification"`
+	EnterPOINotification  string                         `toml:"enter_poi_notification"`
+	LeavePOINotification  string                         `toml:"leave_poi_notification"`
+	SetPOINotification    string                         `toml:"set_poi_notification"`
 	PulseNotification     string                         `toml:"pulse_notification"`
 	Profiles              []NotifyProfileConfig          `toml:"profile"`
 	Schedules             []NotifyScheduleConfig         `toml:"schedule"`
