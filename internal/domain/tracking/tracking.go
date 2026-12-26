@@ -40,7 +40,7 @@ type UserLog struct {
 
 func (l *UserLog) Update(previousLog *UserLog) bool {
 	if l.POI != "" {
-		if previousLog == nil || previousLog.POI != l.POI {
+		if previousLog == nil || (previousLog.POI != l.POI || previousLog.Event == EventLeave) {
 			// POI has changed
 			l.Event = EventEnter
 			return true
@@ -49,7 +49,7 @@ func (l *UserLog) Update(previousLog *UserLog) bool {
 			return false
 		}
 	} else {
-		if previousLog != nil && previousLog.POI != "" {
+		if previousLog != nil && (previousLog.POI != "" && previousLog.Event != EventLeave) {
 			// POI has been left
 			l.POI = previousLog.POI
 			l.Event = EventLeave
